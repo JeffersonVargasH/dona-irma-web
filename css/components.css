@@ -1,17 +1,36 @@
 /* ==========================================================================
    3. COMPONENTES Y SECCIONES — DOÑA IRMA (CAJAMARCA)
-   Diseño respirado, compacto y sin espacios vacíos innecesarios
+   Fusión exacta de la estética aprobada en ChatSites + Mejoras de Espaciado
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   A. HEADER / NAVEGACIÓN (Compacto: 72px)
+   0. TOPBAR VERDE BOSQUE
+   -------------------------------------------------------------------------- */
+.topbar {
+  background-color: var(--forest);
+  color: rgba(247, 243, 235, 0.88);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 7px 0;
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   A. HEADER / NAVEGACIÓN
    -------------------------------------------------------------------------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
   height: var(--header-height);
-  background-color: rgba(250, 246, 240, 0.92);
+  background-color: rgba(246, 241, 231, 0.94);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
@@ -30,39 +49,22 @@
   gap: 1.5rem;
 }
 
-.brand-link {
+.brand-wordmark {
   display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-emblem {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-}
-
-.brand-text {
-  display: flex;
   flex-direction: column;
-}
-
-.brand-name {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-weight: 700;
+  align-items: center;
   line-height: 1;
-  color: var(--ink);
-  letter-spacing: -0.01em;
 }
 
-.brand-tagline {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--terracotta);
-  margin-top: 3px;
+.brand-wordmark img {
+  height: 50px;
+  width: auto;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
 }
 
 .desktop-nav {
@@ -72,42 +74,21 @@
 }
 
 .desktop-nav a {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: var(--ink-secondary);
+  color: var(--ink);
   padding: 6px 0;
   position: relative;
 }
 
-.desktop-nav a::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  height: 1.5px;
-  background-color: var(--terracotta);
-  transition: width var(--transition-fast);
-}
-
 .desktop-nav a:hover {
-  color: var(--ink);
-}
-
-.desktop-nav a:hover::after {
-  width: 100%;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  color: var(--terracotta);
 }
 
 .btn-header {
-  min-height: 40px;
-  padding: 8px 18px;
-  font-size: 0.875rem;
+  min-height: 42px;
+  padding: 9px 18px;
+  font-size: 0.84rem;
 }
 
 /* Botón Menú Móvil */
@@ -121,7 +102,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 5px;
-  background-color: var(--bg-card);
+  background-color: #FFFFFF;
 }
 
 .menu-toggle span {
@@ -145,7 +126,7 @@
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Menú Desplegable Móvil */
+/* Menú Móvil */
 .mobile-menu {
   position: fixed;
   top: var(--header-height);
@@ -154,7 +135,7 @@
   background-color: var(--bg-cream);
   border-bottom: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg);
-  padding: 1.25rem var(--container-pad) 1.75rem;
+  padding: 1.25rem var(--container-pad) 1.5rem;
   z-index: 99;
 }
 
@@ -165,12 +146,12 @@
 .mobile-nav-links {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 .mobile-nav-links a {
   padding: 12px 4px;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
   border-bottom: 1px solid var(--border-subtle);
@@ -189,17 +170,33 @@
 }
 
 /* --------------------------------------------------------------------------
-   B. HERO PRINCIPAL (Equilibrado, directo y sin altura excesiva)
+   B. HERO PRINCIPAL (Marco en Arco + Sello Circular Dorado + Precio desde S/ 1.50)
    -------------------------------------------------------------------------- */
 .hero {
-  padding: clamp(2rem, 4.5vw, 3.75rem) 0 clamp(2.75rem, 5vw, 4.25rem);
-  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  padding: clamp(2.25rem, 4.5vw, 3.75rem) 0 clamp(2.75rem, 5vw, 4.25rem);
+  overflow: hidden;
+}
+
+/* Arco decorativo sutil de fondo a la derecha */
+.hero::after {
+  content: "";
+  position: absolute;
+  top: -120px;
+  right: -180px;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  border: 48px solid rgba(213, 202, 187, 0.25);
+  pointer-events: none;
 }
 
 .hero-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: clamp(2rem, 4.5vw, 3.75rem);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4rem);
   align-items: center;
 }
 
@@ -211,25 +208,27 @@
 
 .hero-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.45rem, 4.6vw, 3.85rem);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  font-size: clamp(3rem, 5.6vw, 4.55rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
   color: var(--ink);
-  margin: 0.85rem 0 1.1rem;
+  margin: 0.35rem 0 1.25rem;
 }
 
 .hero-title em {
+  display: block;
   font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--terracotta);
+  margin-top: 0.08em;
 }
 
 .hero-description {
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  font-size: 1.02rem;
   color: var(--ink-secondary);
   line-height: 1.65;
-  max-width: 50ch;
+  max-width: 44ch;
   margin-bottom: 1.65rem;
 }
 
@@ -238,135 +237,178 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 1.75rem;
+  margin-bottom: 2rem;
 }
 
-.hero-channels {
-  width: 100%;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border-subtle);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.channel-pill {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-paper);
-  border: 1px solid var(--border-subtle);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.channel-pill:hover {
-  border-color: var(--gold);
-  background-color: var(--bg-card);
-}
-
-.channel-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-.channel-number {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ink);
+/* Bloque de precio "Desde S/ 1.50" */
+.hero-price-row {
   display: inline-flex;
   align-items: center;
+  gap: 16px;
+  padding-top: 0.5rem;
+}
+
+.price-highlight {
+  display: inline-flex;
+  align-items: baseline;
   gap: 6px;
-  margin-top: 2px;
 }
 
-.channel-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--olive);
+.price-highlight span {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-weight: 500;
 }
 
-/* Visual del Hero */
+.price-highlight strong {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.price-divider {
+  width: 1px;
+  height: 28px;
+  background-color: var(--border-strong);
+}
+
+.price-note {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+  max-width: 22ch;
+}
+
+/* Visual del Hero: Marco en Arco + Sello Circular */
 .hero-visual {
   position: relative;
+  display: flex;
+  justify-content: center;
 }
 
-.hero-frame {
+.hero-arch-wrapper {
   position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  aspect-ratio: 4 / 3.4;
-  background-color: var(--bg-paper);
-  border: 1px solid var(--border-strong);
+  width: min(100%, 440px);
+}
+
+.hero-arch-frame {
+  position: relative;
+  aspect-ratio: 1 / 1.02;
+  background-color: #FFFFFF;
+  padding: 8px;
+  border-radius: var(--radius-arch);
   box-shadow: var(--shadow-lg);
 }
 
-.hero-frame img {
+.hero-arch-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 182px 182px 14px 14px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-arch-inner img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
 }
 
-.photo-disclaimer-badge {
+.photo-badge-dark {
   position: absolute;
   bottom: 12px;
   right: 12px;
-  background-color: rgba(35, 24, 20, 0.78);
-  backdrop-filter: blur(6px);
-  color: var(--ink-on-dark);
-  font-size: 0.7rem;
-  font-weight: 500;
+  background-color: rgba(28, 24, 21, 0.78);
+  backdrop-filter: blur(4px);
+  color: #F7F3EB;
+  font-size: 0.68rem;
+  font-weight: 600;
   padding: 5px 11px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-.hero-floating-tag {
+/* Sello Circular Dorado superpuesto */
+.hero-gold-stamp {
   position: absolute;
-  top: -14px;
-  left: -14px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-gold);
-  box-shadow: var(--shadow-md);
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.hero-floating-tag strong {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 1.05rem;
-  font-weight: 700;
+  bottom: 34px;
+  left: -26px;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background-color: var(--gold);
   color: var(--ink);
-  line-height: 1.1;
+  box-shadow: 0 12px 28px rgba(34, 30, 27, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  transform: rotate(-8deg);
+  z-index: 3;
 }
 
-.hero-floating-tag span {
-  font-size: 0.75rem;
-  color: var(--ink-secondary);
+.hero-gold-stamp small {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.hero-gold-stamp strong {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 2px 0;
 }
 
 /* --------------------------------------------------------------------------
-   C. PRODUCTOS (Tamales y Humitas)
+   B2. FRANJA TERRACOTA DE 3 PILARES
+   -------------------------------------------------------------------------- */
+.pillars-bar {
+  background-color: var(--terracotta);
+  color: #FFFFFF;
+  padding: 18px 0;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+}
+
+.pillar-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.pillar-item:last-child {
+  border-right: none;
+}
+
+.pillar-item svg {
+  width: 17px;
+  height: 17px;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   C. PRODUCTOS (¿Qué se te antoja? — Cards Horizontales Editoriales)
    -------------------------------------------------------------------------- */
 .products-section {
   padding: var(--section-py) 0;
-}
-
-.section-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.65rem;
-  margin-bottom: 2.25rem;
 }
 
 .section-header-split {
@@ -381,345 +423,225 @@
 .products-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3vw, 2.25rem);
+  gap: 1.5rem;
 }
 
-.product-card {
+.product-card-horizontal {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  min-height: 270px;
   box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-fast);
+  border: 1px solid var(--border-subtle);
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
-.product-card:hover {
+.product-card-horizontal:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
 }
 
-.product-media {
+.product-photo {
   position: relative;
-  aspect-ratio: 16 / 10.5;
+  height: 100%;
+  min-height: 240px;
   overflow: hidden;
-  background-color: var(--bg-paper);
+  background-color: var(--bg-cream-alt);
 }
 
-.product-media img {
+.product-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
 }
 
-.product-card:hover .product-media img {
-  transform: scale(1.03);
+.product-card-horizontal:hover .product-photo img {
+  transform: scale(1.04);
 }
 
-.product-tag {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  background-color: rgba(250, 246, 240, 0.94);
-  color: var(--ink);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-}
-
-.product-body {
-  padding: clamp(1.5rem, 2.5vw, 2rem);
+.product-info {
+  padding: clamp(1.35rem, 2.5vw, 1.85rem);
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.product-index {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 0.45rem;
 }
 
 .product-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 2.5vw, 2.15rem);
+  font-size: clamp(1.65rem, 2.2vw, 2rem);
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.15;
+  line-height: 1.12;
   margin-bottom: 0.6rem;
 }
 
 .product-desc {
-  font-size: 0.96rem;
+  font-size: 0.88rem;
   color: var(--ink-secondary);
-  line-height: 1.65;
-  margin-bottom: 1.25rem;
+  line-height: 1.6;
+  margin-bottom: 1.15rem;
 }
 
-.product-meta {
-  margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.product-availability {
-  font-size: 0.82rem;
+.products-footnote {
+  margin-top: 1.15rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
-  font-weight: 500;
-}
-
-.product-availability strong {
-  display: block;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.products-note {
-  margin-top: 1.25rem;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-  text-align: right;
 }
 
 /* --------------------------------------------------------------------------
-   D. PEDIDOS PARA EVENTOS Y REUNIONES
+   D. PEDIDOS PARA EVENTOS (Sección Verde Bosque + 3 Cards con Números Dorados)
    -------------------------------------------------------------------------- */
 .events-section {
-  padding: var(--section-py) 0;
-  background-color: var(--bg-dark);
+  background-color: var(--forest);
   color: var(--ink-on-dark);
+  padding: var(--section-py) 0;
   position: relative;
   overflow: hidden;
 }
 
+/* Arco decorativo sutil abajo a la izquierda */
+.events-section::before {
+  content: "";
+  position: absolute;
+  bottom: -180px;
+  left: -140px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 38px solid rgba(255, 255, 255, 0.035);
+  pointer-events: none;
+}
+
 .events-section .eyebrow {
-  color: var(--gold-light);
+  color: var(--gold);
+}
+
+.events-section .eyebrow::before {
+  background-color: var(--gold);
 }
 
 .events-section .section-title {
-  color: var(--ink-on-dark);
-}
-
-.events-section .section-title em {
-  color: var(--gold-light);
+  color: #FFFFFF;
 }
 
 .events-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: clamp(2rem, 4.5vw, 3.5rem);
   align-items: center;
 }
 
 .events-lead {
-  font-size: 1.05rem;
-  color: var(--ink-muted-on-dark);
+  font-size: 0.96rem;
+  color: rgba(247, 243, 235, 0.82);
   line-height: 1.65;
-  margin: 1rem 0 1.5rem;
+  margin: 0.9rem 0 1.5rem;
+  max-width: 42ch;
 }
 
-.occasions-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 1.75rem;
-}
-
-.occasions-list li {
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-dark-elevated);
-  border: 1px solid rgba(212, 175, 106, 0.25);
-  color: var(--ink-on-dark);
-}
-
-.events-cta-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.events-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
-.events-phone-hint {
-  font-size: 0.85rem;
-  color: var(--ink-muted-on-dark);
-}
-
-.events-phone-hint strong {
-  color: var(--gold-light);
-}
-
-/* Tarjeta de Condiciones de Eventos */
-.events-conditions-card {
-  background-color: var(--bg-dark-elevated);
-  border: 1px solid rgba(212, 175, 106, 0.3);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.conditions-header {
+.event-stat-card {
+  background-color: var(--forest-card);
+  border: 1px solid var(--forest-border);
+  border-radius: var(--radius-md);
+  padding: 1.4rem 1.15rem;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(250, 246, 240, 0.1);
-  margin-bottom: 1.25rem;
+  min-height: 175px;
 }
 
-.conditions-header h3 {
+.event-stat-number {
   font-family: var(--font-serif);
-  font-size: 1.45rem;
-  font-weight: 600;
-  color: var(--ink-on-dark);
-}
-
-.conditions-badge {
-  font-size: 0.7rem;
+  font-size: clamp(2rem, 3vw, 2.55rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(212, 175, 106, 0.16);
-  color: var(--gold-light);
-  border: 1px solid rgba(212, 175, 106, 0.35);
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 0.65rem;
 }
 
-.conditions-items {
-  display: grid;
-  gap: 1rem;
-}
-
-.condition-item {
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 14px;
-  align-items: flex-start;
-}
-
-.condition-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  background-color: rgba(212, 175, 106, 0.12);
-  color: var(--gold-light);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
+.event-stat-title {
+  font-size: 0.86rem;
   font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.35;
+  margin-bottom: 0.35rem;
 }
 
-.condition-item strong {
-  display: block;
-  font-size: 0.95rem;
-  color: var(--ink-on-dark);
-  margin-bottom: 2px;
-}
-
-.condition-item p {
-  font-size: 0.85rem;
-  color: var(--ink-muted-on-dark);
-  line-height: 1.5;
-}
-
-.conditions-footnote {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(250, 246, 240, 0.1);
-  font-size: 0.78rem;
-  color: var(--ink-muted-on-dark);
-  line-height: 1.5;
+.event-stat-sub {
+  font-size: 0.74rem;
+  color: rgba(247, 243, 235, 0.65);
+  line-height: 1.4;
 }
 
 /* --------------------------------------------------------------------------
-   E. CÓMO REALIZAR UN PEDIDO (4 pasos claros y compactos)
+   E. ENTREGA Y RECOJO (¿Cómo recibes tu pedido?)
    -------------------------------------------------------------------------- */
-.steps-section {
+.delivery-section {
   padding: var(--section-py) 0;
-  background-color: var(--bg-paper);
+}
+
+.delivery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.delivery-intro p {
+  margin-top: 0.85rem;
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  max-width: 36ch;
+}
+
+.delivery-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.delivery-item {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 16px;
+  padding: 1.35rem 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.25rem;
+.delivery-item:first-child {
+  padding-top: 0.25rem;
 }
 
-.step-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+.delivery-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
-.step-number {
-  font-family: var(--font-serif);
-  font-size: 1.85rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--terracotta);
-}
-
-.step-title {
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.step-desc {
-  font-size: 0.88rem;
-  color: var(--ink-secondary);
-  line-height: 1.55;
-}
-
-/* --------------------------------------------------------------------------
-   F & G. ENTREGA, RECOJO, UBICACIÓN Y MEDIOS DE PAGO (Layout unificado y limpio)
-   -------------------------------------------------------------------------- */
-.info-section {
-  padding: var(--section-py) 0;
-}
-
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.5vw, 2rem);
-}
-
-.info-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.5rem, 2.8vw, 2.15rem);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.info-card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.info-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-sm);
+.delivery-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   background-color: var(--terracotta-soft);
   color: var(--terracotta);
   display: grid;
@@ -727,97 +649,59 @@
   flex-shrink: 0;
 }
 
-.info-icon svg {
-  width: 22px;
-  height: 22px;
+.delivery-icon-circle svg {
+  width: 20px;
+  height: 20px;
 }
 
-.info-card h3 {
-  font-family: var(--font-serif);
-  font-size: 1.55rem;
+.delivery-item h3 {
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.15;
+  margin-bottom: 0.35rem;
 }
 
-.info-list {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.info-list li {
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-cream);
-  border: 1px solid var(--border-subtle);
-}
-
-.info-list strong {
-  display: block;
-  font-size: 0.92rem;
-  color: var(--ink);
-  margin-bottom: 3px;
-}
-
-.info-list p {
-  font-size: 0.85rem;
+.delivery-item p {
+  font-size: 0.88rem;
   color: var(--ink-secondary);
-  line-height: 1.5;
+  line-height: 1.6;
+  margin-bottom: 0.55rem;
 }
 
-/* Bloque de Ubicación y Pagos */
-.location-box {
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-cream);
-  border: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.location-box-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.location-box strong {
-  font-size: 0.92rem;
+.delivery-item p strong {
   color: var(--ink);
+  font-weight: 700;
 }
 
-.location-address {
-  font-size: 0.9rem;
-  color: var(--ink-secondary);
-  font-weight: 500;
-}
-
-.location-note {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-}
-
-.payment-block {
-  margin-top: auto;
-  padding-top: 1rem;
+/* --------------------------------------------------------------------------
+   F. BARRA DE PAGOS DIGITALES (Yape, Plin, Transferencia bancaria)
+   -------------------------------------------------------------------------- */
+.payments-bar {
+  background-color: var(--bg-cream-alt);
   border-top: 1px solid var(--border-subtle);
+  padding: 18px 0;
 }
 
-.payment-header {
+.payments-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 0.75rem;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
-.payment-header strong {
-  font-size: 0.9rem;
+.payments-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--ink);
+}
+
+.payments-label span {
+  color: var(--terracotta);
+  font-size: 1rem;
 }
 
 .payment-pills {
@@ -827,168 +711,121 @@
 }
 
 .payment-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  padding: 6px 15px;
   border-radius: var(--radius-pill);
-  background-color: var(--bg-paper);
-  border: 1px solid var(--border-strong);
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: var(--ink);
-}
-
-.payment-pill i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--gold);
+  box-shadow: 0 2px 6px rgba(34, 30, 27, 0.03);
 }
 
 /* --------------------------------------------------------------------------
-   H. CTA FINAL
+   G. CTA FINAL (Banda Mostaza / Dorada — "Bueno, ¿qué pedimos?")
    -------------------------------------------------------------------------- */
-.final-cta-section {
-  padding: 0 0 var(--section-py);
+.cta-gold-band {
+  background-color: var(--gold);
+  color: var(--ink);
+  padding: clamp(2.5rem, 4.5vw, 3.6rem) 0;
 }
 
-.final-cta-banner {
-  background: linear-gradient(135deg, #9E3B28 0%, #7C2B1B 100%);
-  color: var(--ink-on-dark);
-  border-radius: var(--radius-lg);
-  padding: clamp(2rem, 4.5vw, 3.25rem);
+.cta-gold-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
   flex-wrap: wrap;
-  box-shadow: var(--shadow-md);
 }
 
-.final-cta-copy {
-  max-width: 540px;
-}
-
-.final-cta-copy h2 {
+.cta-gold-copy h2 {
   font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 3.4vw, 2.65rem);
-  font-weight: 600;
-  line-height: 1.12;
-  margin-bottom: 0.6rem;
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 0.45rem;
 }
 
-.final-cta-copy p {
-  font-size: 0.98rem;
-  color: rgba(250, 246, 240, 0.9);
-  line-height: 1.6;
+.cta-gold-copy p {
+  font-size: 0.92rem;
+  color: rgba(34, 30, 27, 0.82);
 }
 
-.final-cta-actions {
+.cta-gold-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.btn-white {
-  background-color: var(--bg-cream);
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.btn-white:hover {
-  background-color: #FFFFFF;
-  transform: translateY(-2px);
-}
-
 /* --------------------------------------------------------------------------
-   I. FOOTER
+   H. FOOTER VERDE BOSQUE
    -------------------------------------------------------------------------- */
 .site-footer {
-  background-color: var(--bg-dark);
+  background-color: var(--forest);
   color: var(--ink-on-dark);
-  padding: 3rem 0 2rem;
-  border-top: 1px solid rgba(212, 175, 106, 0.2);
+  padding: 2.5rem 0 1.75rem;
 }
 
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.3fr 0.8fr 1fr;
-  gap: 2.5rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid rgba(250, 246, 240, 0.1);
+.footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.footer-brand .brand-name {
-  color: var(--ink-on-dark);
-}
-
-.footer-brand .brand-tagline {
-  color: var(--gold-light);
-}
-
-.footer-desc {
-  margin-top: 0.85rem;
-  font-size: 0.88rem;
-  color: var(--ink-muted-on-dark);
-  max-width: 36ch;
-  line-height: 1.6;
-}
-
-.footer-col h4 {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold-light);
-  margin-bottom: 0.9rem;
-}
-
-.footer-links {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.footer-links a {
-  font-size: 0.9rem;
-  color: var(--ink-muted-on-dark);
-}
-
-.footer-links a:hover {
-  color: var(--ink-on-dark);
-}
-
-.footer-contact-list {
-  display: grid;
-  gap: 0.65rem;
-  font-size: 0.88rem;
-  color: var(--ink-muted-on-dark);
-}
-
-.footer-contact-list strong {
-  color: var(--ink-on-dark);
+.footer-brand strong {
   display: block;
-  font-size: 0.8rem;
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+
+.footer-brand span {
+  font-size: 0.78rem;
+  color: rgba(247, 243, 235, 0.72);
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.footer-nav a {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: rgba(247, 243, 235, 0.88);
+}
+
+.footer-nav a:hover {
+  color: var(--gold);
 }
 
 .footer-bottom {
-  padding-top: 1.5rem;
+  padding-top: 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  font-size: 0.8rem;
-  color: var(--ink-muted-on-dark);
+  font-size: 0.74rem;
+  color: rgba(247, 243, 235, 0.6);
 }
 
 /* --------------------------------------------------------------------------
-   RESPONSIVE DESIGN (Prioridad Móvil y Tablet)
+   RESPONSIVE DESIGN (Móvil, Tablet y Laptop)
    -------------------------------------------------------------------------- */
 @media (max-width: 960px) {
   .hero-grid,
   .events-grid,
-  .info-grid {
+  .delivery-grid {
     grid-template-columns: 1fr;
   }
 
@@ -996,27 +833,27 @@
     order: -1;
   }
 
-  .hero-frame {
-    aspect-ratio: 16 / 10;
+  .hero-arch-wrapper {
+    max-width: 390px;
   }
 
-  .hero-floating-tag {
-    top: 12px;
-    left: 12px;
-  }
-
-  .steps-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
+  .products-grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 768px) {
+  .topbar-inner {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .topbar-inner span:last-child {
+    display: none;
+  }
+
   .desktop-nav,
-  .header-actions .btn-header {
+  .header-right .btn-header {
     display: none;
   }
 
@@ -1024,45 +861,59 @@
     display: inline-flex;
   }
 
-  .products-grid {
+  .pillars-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .pillar-item {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 10px;
+  }
+
+  .pillar-item:last-child {
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+
+  .events-stats-grid {
     grid-template-columns: 1fr;
   }
 
-  .final-cta-banner {
+  .event-stat-card {
+    min-height: auto;
+  }
+
+  .cta-gold-inner {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .final-cta-actions,
-  .final-cta-actions .btn {
+  .cta-gold-actions,
+  .cta-gold-actions .btn {
     width: 100%;
   }
 }
 
 @media (max-width: 540px) {
   :root {
-    --header-height: 64px;
+    --header-height: 66px;
   }
 
-  .brand-emblem {
-    width: 38px;
-    height: 38px;
+  .brand-wordmark img {
+    height: 42px;
   }
 
-  .brand-name {
-    font-size: 1.3rem;
+  .hero-gold-stamp {
+    left: -8px;
+    bottom: 20px;
+    width: 94px;
+    height: 94px;
   }
 
-  .hero {
-    padding-top: 1.25rem;
-  }
-
-  .hero-frame {
-    aspect-ratio: 4 / 3;
-  }
-
-  .hero-floating-tag {
-    display: none;
+  .hero-gold-stamp strong {
+    font-size: 1.25rem;
   }
 
   .hero-actions {
@@ -1070,29 +921,15 @@
   }
 
   .hero-actions .btn {
-    width: 100%;
+    flex: 1 1 100%;
   }
 
-  .hero-channels {
+  .product-card-horizontal {
     grid-template-columns: 1fr;
   }
 
-  .steps-grid,
-  .footer-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .product-meta {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .product-meta .btn {
-    width: 100%;
-  }
-
-  .events-cta-box .btn {
-    width: 100%;
+  .product-photo {
+    min-height: 210px;
+    aspect-ratio: 16 / 10;
   }
 }
-

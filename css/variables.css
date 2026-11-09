@@ -1,60 +1,57 @@
 /* ==========================================================================
    1. VARIABLES Y SISTEMA DE DISEÑO — DOÑA IRMA (CAJAMARCA)
-   Dirección visual: Editorial Minimalista Cálida
+   Fusión Editorial: Identidad original ChatSites + Mejoras UX/Espaciado
    ========================================================================== */
 
 :root {
-  /* Paleta de Colores */
-  --bg-cream: #FAF6F0;          /* Crema / marfil cálido principal */
-  --bg-paper: #F3ECE2;          /* Superficie secundaria / tarjetas sutiles */
-  --bg-card: #FFFDF9;           /* Blanco cálido editorial para cards */
-  --bg-dark: #221713;           /* Marrón cacao profundo para contraste editorial */
-  --bg-dark-elevated: #2D201B;  /* Superficie elevada en bloques oscuros */
+  /* Paleta de Colores Original Mejorada */
+  --bg-cream: #F6F1E7;          /* Crema cálido principal */
+  --bg-cream-alt: #EFE8DA;      /* Banda crema secundaria (barra de pagos) */
+  --bg-card: #FFFFFF;           /* Blanco puro para las cards horizontales */
 
-  /* Colores Protagonistas y Acentos */
-  --terracotta: #9E3B28;        /* Terracota cálido principal */
-  --terracotta-hover: #812D1D;  /* Terracota oscuro para hover */
-  --terracotta-soft: #F5E6E2;   /* Fondo suave terracota */
+  /* Terracota Protagonista */
+  --terracotta: #9E3821;        /* Terracota cálido principal (botones y franja) */
+  --terracotta-hover: #812B17;  /* Hover terracota */
+  --terracotta-soft: #F3E5DF;   /* Círculos de íconos suaves */
 
-  --olive: #4A5D46;             /* Verde hoja de maíz apagado (complementario) */
-  --olive-soft: #E8EFE6;        /* Fondo suave verde apagado */
+  /* Verde Bosque Profundo (Topbar, Eventos y Footer) */
+  --forest: #263529;            /* Verde bosque profundo elegante */
+  --forest-card: #304134;       /* Superficie de las 3 cards de eventos */
+  --forest-border: rgba(255, 255, 255, 0.13);
 
-  --gold: #B8893A;              /* Dorado discreto para detalles de identidad */
-  --gold-light: #D4AF6A;        /* Dorado claro para fondos oscuros */
-  --gold-soft: #F7EFE0;         /* Fondo suave dorado */
+  /* Dorado / Mostaza Cálido (Sello, números de eventos y CTA final) */
+  --gold: #DFB456;              /* Mostaza dorado cálido */
+  --gold-deep: #C49433;         /* Dorado acento sobre fondo claro */
 
   /* Textos */
-  --ink: #231814;               /* Tono oscuro cálido para títulos y texto principal */
-  --ink-secondary: #5A4A42;     /* Marrón cálido medio para párrafos */
-  --ink-muted: #847269;         /* Texto secundario / etiquetas */
-  --ink-on-dark: #FAF6F0;       /* Texto claro sobre fondo oscuro */
-  --ink-muted-on-dark: #C9BBAE; /* Texto secundario sobre fondo oscuro */
+  --ink: #221E1B;               /* Carbón cálido para títulos */
+  --ink-secondary: #5D554E;     /* Gris/marrón cálido para párrafos */
+  --ink-muted: #82786F;         /* Notas al pie y subtítulos pequeños */
+  --ink-on-dark: #F7F3EB;       /* Texto claro sobre verde bosque / terracota */
 
   /* Bordes y Sombras */
-  --border-subtle: #E5DCD0;
-  --border-strong: #D2C4B4;
-  --border-gold: rgba(184, 137, 58, 0.35);
-
-  --shadow-sm: 0 4px 16px rgba(35, 24, 20, 0.05);
-  --shadow-md: 0 12px 32px rgba(35, 24, 20, 0.08);
-  --shadow-lg: 0 20px 48px rgba(35, 24, 20, 0.12);
+  --border-subtle: #E5DDD0;
+  --border-strong: #D5CABB;
+  --shadow-sm: 0 6px 20px rgba(34, 30, 27, 0.05);
+  --shadow-md: 0 14px 36px rgba(34, 30, 27, 0.09);
+  --shadow-lg: 0 22px 50px rgba(34, 30, 27, 0.13);
 
   /* Tipografía */
-  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Fraunces', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Espaciado y Layout Compacto (Sin desperdicio de espacio) */
-  --container-max: 1180px;
-  --container-pad: clamp(1.25rem, 4vw, 2.5rem);
-  --section-py: clamp(3.25rem, 6vw, 5.25rem);
-  --header-height: 72px;
+  /* Espaciado calibrado (Sin espacios vacíos excesivos) */
+  --container-max: 1140px;
+  --container-pad: clamp(1.25rem, 4vw, 2.25rem);
+  --section-py: clamp(3.25rem, 5.5vw, 4.75rem);
+  --header-height: 76px;
 
   /* Radios y Transiciones */
   --radius-sm: 8px;
   --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-lg: 18px;
+  --radius-arch: 190px 190px 20px 20px;
   --radius-pill: 9999px;
   --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-smooth: 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-
