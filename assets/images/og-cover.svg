@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bgCream" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF6F0"/>
+      <stop offset="100%" stop-color="#F2EAE0"/>
+    </linearGradient>
+    <linearGradient id="ogGold" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4AF6A"/>
+      <stop offset="50%" stop-color="#B8893A"/>
+      <stop offset="100%" stop-color="#966B22"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bgCream)"/>
+  <!-- Marco editorial sutil -->
+  <rect x="36" y="36" width="1128" height="558" rx="12" stroke="#D9CFC2" stroke-width="1.5"/>
+  <rect x="48" y="48" width="1104" height="534" rx="8" stroke="#E5DDD2" stroke-width="1"/>
+  
+  <!-- Acento lateral terracota -->
+  <rect x="36" y="36" width="14" height="558" fill="#9E3B28"/>
+
+  <!-- Emblema DI centrado izquierda -->
+  <g transform="translate(120, 185)">
+    <circle cx="80" cy="80" r="76" fill="#231814"/>
+    <circle cx="80" cy="80" r="72" stroke="url(#ogGold)" stroke-width="2.5"/>
+    <circle cx="80" cy="80" r="64" stroke="url(#ogGold)" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.75"/>
+    <text x="78" y="102" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="bold" fill="url(#ogGold)">DI</text>
+  </g>
+
+  <!-- Textos principales -->
+  <text x="320" y="215" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#9E3B28" letter-spacing="4">CAJAMARCA, PERÚ</text>
+  <text x="320" y="295" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="bold" fill="#231814">Doña Irma</text>
+  <text x="320" y="355" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="34" fill="#5A463C">Tamales y humitas para compartir en casa o en tus reuniones</text>
+
+  <!-- Separador dorado -->
+  <line x1="320" y1="395" x2="520" y2="395" stroke="#B8893A" stroke-width="2"/>
+
+  <!-- Badges de contacto -->
+  <rect x="320" y="430" width="340" height="54" rx="27" fill="#9E3B28"/>
+  <text x="490" y="463" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#FAF6F0">Pedidos: 947 478 186</text>
+
+  <rect x="680" y="430" width="360" height="54" rx="27" fill="#EAE0D3" stroke="#C9B9A6" stroke-width="1.5"/>
+  <text x="860" y="463" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#231814">Eventos: 981 194 366</text>
+</svg>
+

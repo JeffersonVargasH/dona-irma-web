@@ -1,0 +1,23 @@
+# Ignorar archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ignorar configuraciones locales de editores
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Ignorar dependencias o builds locales temporales
+node_modules/
+.vercel/
+*.log
+
+# Ignorar archivos ZIP generados localmente
+*.zip
+
+# Ignorar variables de entorno y secretos
+.env
+.env.*
+

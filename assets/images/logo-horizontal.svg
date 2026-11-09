@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 96" fill="none" role="img" aria-label="Doña Irma — Tamales y Humitas · Cajamarca">
+  <defs>
+    <linearGradient id="brandGold" x1="8" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4AF6A"/>
+      <stop offset="50%" stop-color="#B8893A"/>
+      <stop offset="100%" stop-color="#966B22"/>
+    </linearGradient>
+  </defs>
+  <!-- Emblema Circular -->
+  <g transform="translate(4, 4)">
+    <circle cx="44" cy="44" r="42" fill="#231814"/>
+    <circle cx="44" cy="44" r="40" stroke="url(#brandGold)" stroke-width="1.6"/>
+    <circle cx="44" cy="44" r="35.5" stroke="url(#brandGold)" stroke-width="0.75" stroke-dasharray="2 3" opacity="0.75"/>
+    <text x="43" y="56" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="34" font-weight="600" fill="url(#brandGold)">DI</text>
+  </g>
+  <!-- Logotipo Tipográfico -->
+  <text x="106" y="50" font-family="'Cormorant Garamond', Georgia, serif" font-size="38" font-weight="700" fill="#231814" letter-spacing="-0.02em">Doña Irma</text>
+  <text x="108" y="71" font-family="'Plus Jakarta Sans', 'DM Sans', sans-serif" font-size="11" font-weight="600" fill="#8C3B2B" letter-spacing="0.16em">TAMALES Y HUMITAS · CAJAMARCA</text>
+</svg>
+

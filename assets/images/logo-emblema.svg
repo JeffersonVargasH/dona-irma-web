@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Emblema Doña Irma">
+  <defs>
+    <linearGradient id="goldGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4AF6A"/>
+      <stop offset="50%" stop-color="#B8893A"/>
+      <stop offset="100%" stop-color="#966B22"/>
+    </linearGradient>
+    <linearGradient id="warmBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#261B16"/>
+      <stop offset="100%" stop-color="#1B130F"/>
+    </linearGradient>
+  </defs>
+  <!-- Fondo circular cálido oscuro -->
+  <circle cx="60" cy="60" r="56" fill="url(#warmBg)"/>
+  <!-- Anillo exterior dorado -->
+  <circle cx="60" cy="60" r="54" stroke="url(#goldGrad)" stroke-width="2"/>
+  <!-- Anillo interior punteado sutil -->
+  <circle cx="60" cy="60" r="48" stroke="url(#goldGrad)" stroke-width="0.85" stroke-dasharray="2.5 3.5" opacity="0.75"/>
+  <!-- Detalles ornamentales superior e inferior (espiga / hoja de maíz sutil) -->
+  <path d="M54 18 C57 15, 63 15, 66 18 C63 20, 57 20, 54 18 Z" fill="url(#goldGrad)" opacity="0.85"/>
+  <path d="M54 102 C57 105, 63 105, 66 102 C63 100, 57 100, 54 102 Z" fill="url(#goldGrad)" opacity="0.85"/>
+  <circle cx="20" cy="60" r="1.8" fill="url(#goldGrad)" opacity="0.7"/>
+  <circle cx="100" cy="60" r="1.8" fill="url(#goldGrad)" opacity="0.7"/>
+  <!-- Monograma DI en Serif Editorial -->
+  <text x="58" y="75" text-anchor="middle" font-family="'Cormorant Garamond', 'Playfair Display', Georgia, serif" font-size="46" font-weight="600" letter-spacing="-0.03em" fill="url(#goldGrad)">DI</text>
+</svg>
+
