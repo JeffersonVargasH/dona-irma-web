@@ -1,6 +1,6 @@
 /**
- * DOÑA IRMA — Interacciones y configuración de WhatsApp
- * Sin dependencias externas, ligero y accesible.
+ * DOÑA IRMA — Interacciones, Asistente Rápido de WhatsApp y Accesibilidad
+ * Sin dependencias externas, ligero y enfocado en conversión.
  */
 
 (function () {
@@ -8,14 +8,15 @@
 
   /* 1. Configuración centralizada de números y mensajes de WhatsApp */
   const WHATSAPP_CONFIG = {
-    pedidosPhone: '51947478186', // 947 478 186
-    eventosPhone: '51981194366', // 981 194 366
+    pedidosPhone: '51947478186', // 947 478 186 — Pedidos del día / familiares
+    eventosPhone: '51981194366', // 981 194 366 — Encargos / Eventos (+40 und.)
     messages: {
-      general: 'Hola Doña Irma, quisiera realizar un pedido de tamales y humitas.',
-      tamales: 'Hola Doña Irma, quisiera consultar disponibilidad para pedir tamales.',
-      humitas: 'Hola Doña Irma, quisiera consultar disponibilidad para pedir humitas.',
-      delivery: 'Hola Doña Irma, quisiera consultar las opciones de entrega o recojo para un pedido.',
-      eventos: 'Hola Doña Irma, quisiera consultar una cotización de tamales y humitas para un evento o reunión.'
+      general: 'Hola Doña Irma, quisiera consultar qué tamales y humitas tienen disponibles para hoy.',
+      tamales: 'Hola Doña Irma, quisiera consultar las presentaciones y precios disponibles de tamales.',
+      humitas: 'Hola Doña Irma, quisiera consultar las presentaciones y precios disponibles de humitas.',
+      delivery: 'Hola Doña Irma, quisiera consultar el costo de delivery en Cajamarca para un pedido.',
+      recojo: 'Hola Doña Irma, quisiera confirmar el horario y disponibilidad para recoger un pedido en tienda.',
+      eventos: 'Hola Doña Irma, quisiera cotizar un encargo de tamales y humitas para una reunión o evento.'
     }
   };
 
@@ -37,7 +38,48 @@
     });
   }
 
-  /* 2. Control del Header y Menú Móvil Accesible */
+  /* 2. Asistente Rápido de Pedido por WhatsApp */
+  function initQuickOrderBuilder() {
+    const productSelect = document.getElementById('qo-product');
+    const typeSelect = document.getElementById('qo-type');
+    const deliverySelect = document.getElementById('qo-delivery');
+    const submitBtn = document.getElementById('qo-submit');
+    const routeIndicator = document.getElementById('qo-route-indicator');
+
+    if (!productSelect || !typeSelect || !deliverySelect || !submitBtn) return;
+
+    function updateQuickOrderLink() {
+      const product = productSelect.value;
+      const orderType = typeSelect.value;
+      const delivery = deliverySelect.value;
+
+      const isEvent = orderType === 'encargo';
+      const targetPhone = isEvent ? WHATSAPP_CONFIG.eventosPhone : WHATSAPP_CONFIG.pedidosPhone;
+
+      let message = '';
+      if (isEvent) {
+        message = 'Hola Doña Irma, quisiera cotizar un encargo para evento (+40 unidades) de ' + product + '. Modalidad preferida: ' + delivery + '.';
+        if (routeIndicator) {
+          routeIndicator.textContent = 'Atención Eventos · 981 194 366';
+        }
+      } else {
+        message = 'Hola Doña Irma, quisiera pedir ' + product + ' (' + orderType + '). Modalidad: ' + delivery + '.';
+        if (routeIndicator) {
+          routeIndicator.textContent = 'Pedidos del día · 947 478 186';
+        }
+      }
+
+      submitBtn.href = buildWhatsAppUrl(targetPhone, message);
+    }
+
+    productSelect.addEventListener('change', updateQuickOrderLink);
+    typeSelect.addEventListener('change', updateQuickOrderLink);
+    deliverySelect.addEventListener('change', updateQuickOrderLink);
+
+    updateQuickOrderLink();
+  }
+
+  /* 3. Control del Header y Menú Móvil Accesible */
   function initNavigation() {
     const header = document.querySelector('.site-header');
     const menuToggle = document.getElementById('menu-toggle');
@@ -76,13 +118,11 @@
       }
     });
 
-    /* Cerrar al hacer clic en cualquier enlace del menú móvil */
     const mobileLinks = mobileMenu.querySelectorAll('a');
     mobileLinks.forEach(function (link) {
       link.addEventListener('click', closeMenu);
     });
 
-    /* Cerrar con tecla Escape */
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && !mobileMenu.hidden) {
         closeMenu();
@@ -90,7 +130,6 @@
       }
     });
 
-    /* Cerrar si la pantalla pasa a modo escritorio */
     window.addEventListener('resize', function () {
       if (window.innerWidth > 768 && !mobileMenu.hidden) {
         closeMenu();
@@ -98,7 +137,29 @@
     });
   }
 
-  /* 3. Año dinámico en el footer */
+  /* 4. Animaciones suaves al hacer scroll (IntersectionObserver) */
+  function initScrollReveal() {
+    const elements = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) || elements.length === 0) return;
+
+    const observer = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -30px 0px'
+    });
+
+    elements.forEach(function (el) {
+      observer.observe(el);
+    });
+  }
+
+  /* 5. Año dinámico en el footer */
   function initFooterYear() {
     const yearEl = document.getElementById('current-year');
     if (yearEl) {
@@ -108,8 +169,9 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initWhatsAppLinks();
+    initQuickOrderBuilder();
     initNavigation();
+    initScrollReveal();
     initFooterYear();
   });
 })();
-

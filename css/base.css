@@ -1,5 +1,5 @@
 /* ==========================================================================
-   2. BASE, RESET, TIPOGRAFÍA Y ACCESIBILIDAD — DOÑA IRMA
+   2. BASE, RESET, TIPOGRAFÍA, TEXTURA Y ANIMACIONES — DOÑA IRMA
    ========================================================================== */
 
 *,
@@ -25,6 +25,17 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  position: relative;
+}
+
+/* Textura sutil de papel artesanal cálido en toda la página */
+.paper-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 img,
@@ -40,9 +51,14 @@ a {
   transition: color var(--transition-fast);
 }
 
-button {
+button,
+input,
+select {
   font: inherit;
   color: inherit;
+}
+
+button {
   background: none;
   border: none;
   cursor: pointer;
@@ -212,6 +228,27 @@ ol {
 .text-action-link:hover {
   color: var(--terracotta-hover);
   gap: 10px;
+}
+
+/* Micro-animación progresiva de entrada (siempre visible sin JS) */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.is-visible {
+  animation: fadeRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeRise {
+  from {
+    opacity: 0.01;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

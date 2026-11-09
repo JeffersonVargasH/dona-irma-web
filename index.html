@@ -40,6 +40,42 @@
       rel="stylesheet"
     />
 
+    <!-- Datos Estructurados SEO Local (Schema.org FoodEstablishment) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FoodEstablishment",
+        "name": "Doña Irma — Tamales y Humitas",
+        "description": "Venta de tamales y humitas en Cajamarca para disfrutar en casa, compartir en familia o por encargo para reuniones y eventos.",
+        "telephone": "+51947478186",
+        "priceRange": "S/",
+        "servesCuisine": "Comida tradicional de Cajamarca, Tamales y Humitas",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Av. Hoyos Rubio con Jr. San Roque, frente a MegaPlaza",
+          "addressLocality": "Cajamarca",
+          "addressRegion": "Cajamarca",
+          "addressCountry": "PE"
+        },
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+51-947-478-186",
+            "contactType": "customer service",
+            "areaServed": "PE",
+            "availableLanguage": "Spanish"
+          },
+          {
+            "@type": "ContactPoint",
+            "telephone": "+51-981-194-366",
+            "contactType": "reservations",
+            "areaServed": "PE",
+            "availableLanguage": "Spanish"
+          }
+        ]
+      }
+    </script>
+
     <!-- Hojas de estilo modulares -->
     <link rel="stylesheet" href="css/variables.css" />
     <link rel="stylesheet" href="css/base.css" />
@@ -49,6 +85,9 @@
     <script src="js/main.js" defer></script>
   </head>
   <body>
+    <!-- Textura sutil de papel cálido -->
+    <div class="paper-grain" aria-hidden="true"></div>
+
     <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
     <!-- =====================================================================
@@ -86,7 +125,7 @@
           <a
             class="btn btn-terracotta btn-header"
             data-wa-intent="general"
-            href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20realizar%20un%20pedido%20de%20tamales%20y%20humitas."
+            href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -115,6 +154,7 @@
       <nav id="mobile-menu" class="mobile-menu" aria-label="Navegación móvil" hidden>
         <div class="mobile-nav-links">
           <a href="#productos">Productos <span>→</span></a>
+          <a href="#armar-pedido">Armar pedido rápido <span>→</span></a>
           <a href="#eventos">Para eventos <span>→</span></a>
           <a href="#entregas">Entregas y recojo <span>→</span></a>
         </div>
@@ -122,7 +162,7 @@
           <a
             class="btn btn-terracotta"
             data-wa-intent="general"
-            href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20realizar%20un%20pedido%20de%20tamales%20y%20humitas."
+            href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -131,7 +171,7 @@
           <a
             class="btn btn-outline-card"
             data-wa-intent="eventos"
-            href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20una%20cotizaci%C3%B3n%20de%20tamales%20y%20humitas%20para%20un%20evento%20o%20reuni%C3%B3n."
+            href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -147,7 +187,7 @@
            =================================================================== -->
       <section class="hero" aria-labelledby="hero-heading">
         <div class="container hero-grid">
-          <div class="hero-content">
+          <div class="hero-content reveal">
             <span class="eyebrow">Un gusto de Cajamarca</span>
             <h1 id="hero-heading" class="hero-title">
               Lo bueno
@@ -161,7 +201,7 @@
               <a
                 class="btn btn-terracotta"
                 data-wa-intent="general"
-                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20realizar%20un%20pedido%20de%20tamales%20y%20humitas."
+                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -184,13 +224,13 @@
             </div>
           </div>
 
-          <div class="hero-visual">
+          <div class="hero-visual reveal">
             <div class="hero-arch-wrapper">
               <div class="hero-arch-frame">
                 <div class="hero-arch-inner">
                   <img
-                    src="assets/images/humitas-referencia.jpg"
-                    alt="Humitas y tamales servidos en plato artesanal sobre mesa de madera"
+                    src="assets/images/hero-referencia.jpg"
+                    alt="Mesa tradicional en Cajamarca con tamales y humitas servidos en platos de cerámica"
                     width="640"
                     height="650"
                     fetchpriority="high"
@@ -249,11 +289,11 @@
       </div>
 
       <!-- ===================================================================
-           C. PRODUCTOS (¿Qué se te antoja?)
+           C. PRODUCTOS (¿Qué se te antoja?) + ASISTENTE RÁPIDO DE WHATSAPP
            =================================================================== -->
       <section class="products-section" id="productos" aria-labelledby="products-heading">
         <div class="container">
-          <div class="section-header-split">
+          <div class="section-header-split reveal">
             <div>
               <span class="eyebrow">Para elegir</span>
               <h2 id="products-heading" class="section-title">¿Qué se te antoja?</h2>
@@ -265,7 +305,7 @@
 
           <div class="products-grid">
             <!-- Producto 01: Tamales -->
-            <article class="product-card-horizontal">
+            <article class="product-card-horizontal reveal">
               <div class="product-photo">
                 <img
                   src="assets/images/tamales-referencia.jpg"
@@ -280,12 +320,16 @@
                 <span class="product-index">01 · Nuestros productos</span>
                 <h3 class="product-title">Tamales</h3>
                 <p class="product-desc">
-                  Disponibles en presentaciones que varían en tamaño y contenido.
+                  Disponibles en presentaciones que varían en tamaño y contenido para tu desayuno, cena o reunión.
                 </p>
+                <div class="product-chips" aria-label="Opciones de tamales">
+                  <span class="product-chip">Distintos tamaños</span>
+                  <span class="product-chip">Unidad o cantidad</span>
+                </div>
                 <a
                   class="text-action-link"
                   data-wa-intent="tamales"
-                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20disponibilidad%20para%20pedir%20tamales."
+                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20las%20presentaciones%20y%20precios%20disponibles%20de%20tamales."
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -295,7 +339,7 @@
             </article>
 
             <!-- Producto 02: Humitas -->
-            <article class="product-card-horizontal">
+            <article class="product-card-horizontal reveal">
               <div class="product-photo">
                 <img
                   src="assets/images/humitas-referencia.jpg"
@@ -310,12 +354,16 @@
                 <span class="product-index">02 · Nuestros productos</span>
                 <h3 class="product-title">Humitas</h3>
                 <p class="product-desc">
-                  Consulta las presentaciones, tamaños y precios disponibles.
+                  Consulta las presentaciones, tamaños y precios disponibles para disfrutar hoy o por encargo.
                 </p>
+                <div class="product-chips" aria-label="Opciones de humitas">
+                  <span class="product-chip">Para compartir</span>
+                  <span class="product-chip">Desde S/ 1.50</span>
+                </div>
                 <a
                   class="text-action-link"
                   data-wa-intent="humitas"
-                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20disponibilidad%20para%20pedir%20humitas."
+                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20las%20presentaciones%20y%20precios%20disponibles%20de%20humitas."
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -328,6 +376,62 @@
           <p class="products-footnote">
             * Las fotografías son ilustrativas. Las reemplazaremos por fotos reales de Doña Irma antes de publicar.
           </p>
+
+          <!-- Asistente Rápido de Pedido por WhatsApp -->
+          <div class="quick-order-box reveal" id="armar-pedido" aria-label="Armador rápido de mensaje para WhatsApp">
+            <div class="quick-order-header">
+              <div class="quick-order-title-group">
+                <div class="quick-order-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3>Arma tu consulta en segundos</h3>
+                  <p>Elige lo que buscas y te llevaremos al WhatsApp correspondiente con el mensaje listo.</p>
+                </div>
+              </div>
+              <span class="quick-order-route-indicator" id="qo-route-indicator">Pedidos del día · 947 478 186</span>
+            </div>
+
+            <div class="quick-order-controls">
+              <div class="order-field">
+                <label for="qo-product">¿Qué te provoca?</label>
+                <select id="qo-product" class="order-select">
+                  <option value="tamales y humitas">Tamales y humitas</option>
+                  <option value="tamales">Solo tamales</option>
+                  <option value="humitas">Solo humitas</option>
+                </select>
+              </div>
+
+              <div class="order-field">
+                <label for="qo-type">Tipo de pedido</label>
+                <select id="qo-type" class="order-select">
+                  <option value="para hoy / compartir en casa">Para hoy / compartir en casa</option>
+                  <option value="pedido familiar (10 a 35 und.)">Pedido familiar (10 a 35 und.)</option>
+                  <option value="encargo">Encargo para evento (40+ und.)</option>
+                </select>
+              </div>
+
+              <div class="order-field">
+                <label for="qo-delivery">Entrega</label>
+                <select id="qo-delivery" class="order-select">
+                  <option value="Recojo en tienda (frente a MegaPlaza)">Recojo en tienda</option>
+                  <option value="Consultar costo de delivery">Consultar delivery</option>
+                </select>
+              </div>
+
+              <a
+                id="qo-submit"
+                class="btn btn-terracotta"
+                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20pedir%20tamales%20y%20humitas."
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Enviar por WhatsApp ↗
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -336,7 +440,7 @@
            =================================================================== -->
       <section class="events-section" id="eventos" aria-labelledby="events-heading">
         <div class="container events-grid">
-          <div>
+          <div class="reveal">
             <span class="eyebrow">Para reuniones y celebraciones</span>
             <h2 id="events-heading" class="section-title">
               ¿Tienes algo<br />que celebrar?
@@ -347,7 +451,7 @@
             <a
               class="btn btn-terracotta"
               data-wa-intent="eventos"
-              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20una%20cotizaci%C3%B3n%20de%20tamales%20y%20humitas%20para%20un%20evento%20o%20reuni%C3%B3n."
+              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -356,7 +460,7 @@
           </div>
 
           <!-- 3 Tarjetas con Números Dorados -->
-          <div class="events-stats-grid" aria-label="Condiciones para encargos y eventos">
+          <div class="events-stats-grid reveal" aria-label="Condiciones para encargos y eventos">
             <div class="event-stat-card">
               <div class="event-stat-number">40</div>
               <div>
@@ -389,7 +493,7 @@
            =================================================================== -->
       <section class="delivery-section" id="entregas" aria-labelledby="delivery-heading">
         <div class="container delivery-grid">
-          <div class="delivery-intro">
+          <div class="delivery-intro reveal">
             <span class="eyebrow">Lo práctico</span>
             <h2 id="delivery-heading" class="section-title">
               ¿Cómo recibes tu<br />pedido?
@@ -397,9 +501,23 @@
             <p>
               Nos escribes, coordinamos qué hay disponible y eliges entre delivery o recojo. Así de sencillo.
             </p>
+
+            <div class="delivery-emblem-card">
+              <img
+                src="assets/images/logo-emblema-original.png"
+                alt="Emblema tradicional Doña Irma"
+                width="80"
+                height="54"
+                loading="lazy"
+              />
+              <div>
+                <strong>Atención directa en Cajamarca</strong>
+                <span>Trato cercano y coordinación rápida por WhatsApp</span>
+              </div>
+            </div>
           </div>
 
-          <div class="delivery-options">
+          <div class="delivery-options reveal">
             <!-- Opción 1: Delivery -->
             <div class="delivery-item">
               <div class="delivery-icon-circle" aria-hidden="true">
@@ -418,7 +536,7 @@
                 <a
                   class="text-action-link"
                   data-wa-intent="delivery"
-                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20las%20opciones%20de%20entrega%20o%20recojo%20para%20un%20pedido."
+                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20el%20costo%20de%20delivery%20en%20Cajamarca%20para%20un%20pedido."
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -440,15 +558,25 @@
                 <p>
                   Av. Hoyos Rubio con Jr. San Roque, frente a MegaPlaza, Cajamarca. <strong>Los horarios varían:</strong> confirma por WhatsApp antes de acercarte.
                 </p>
-                <a
-                  class="text-action-link"
-                  data-wa-intent="general"
-                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20confirmar%20disponibilidad%20para%20recoger%20un%20pedido."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Confirmar disponibilidad <span>↗</span>
-                </a>
+                <div class="delivery-links-row">
+                  <a
+                    class="text-action-link"
+                    data-wa-intent="recojo"
+                    href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20confirmar%20el%20horario%20y%20disponibilidad%20para%20recoger%20un%20pedido%20en%20tienda."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Confirmar disponibilidad <span>↗</span>
+                  </a>
+                  <a
+                    class="map-ext-link"
+                    href="https://www.google.com/maps/search/?api=1&query=Av.+Hoyos+Rubio+Jr.+San+Roque+MegaPlaza+Cajamarca+Peru"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    📍 Ver referencia en Google Maps ↗
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -487,7 +615,7 @@
             <a
               class="btn btn-forest"
               data-wa-intent="general"
-              href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20realizar%20un%20pedido%20de%20tamales%20y%20humitas."
+              href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -496,7 +624,7 @@
             <a
               class="btn btn-outline-forest"
               data-wa-intent="eventos"
-              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20una%20cotizaci%C3%B3n%20de%20tamales%20y%20humitas%20para%20un%20evento%20o%20reuni%C3%B3n."
+              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -537,9 +665,35 @@
 
         <div class="footer-bottom">
           <span>© <span id="current-year">2026</span> Doña Irma · Cajamarca, Perú.</span>
-          <span>Fotos referenciales · Atención directa por WhatsApp.</span>
+          <span>Fotos ilustrativas · Atención directa por WhatsApp.</span>
         </div>
       </div>
     </footer>
+
+    <!-- =====================================================================
+         I. BARRA FLOTANTE INFERIOR PARA MÓVILES (Sticky Mobile Action Bar)
+         ===================================================================== -->
+    <div class="mobile-sticky-bar" aria-label="Acciones rápidas en móvil">
+      <div class="mobile-sticky-grid">
+        <a
+          class="btn btn-terracotta"
+          data-wa-intent="general"
+          href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Pedir hoy · 947 478 186
+        </a>
+        <a
+          class="btn btn-outline-card"
+          data-wa-intent="eventos"
+          href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Eventos ↗
+        </a>
+      </div>
+    </div>
   </body>
 </html>
