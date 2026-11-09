@@ -21,7 +21,7 @@
       property="og:description"
       content="Lo bueno se comparte. Consulta tamales y humitas disponibles para hoy o coordina un encargo para tu reunión o evento en Cajamarca."
     />
-    <meta property="og:image" content="assets/images/og-cover.svg" />
+    <meta property="og:image" content="assets/images/og-cover.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Doña Irma — Tamales y Humitas en Cajamarca" />
     <meta
@@ -30,7 +30,7 @@
     />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/png" href="favicon.png" />
 
     <!-- Tipografías: Fraunces (Serif Editorial Cálida) + Plus Jakarta Sans (Sans Limpia) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,10 +68,11 @@
       <div class="container header-inner">
         <a class="brand-wordmark" href="#inicio" aria-label="Doña Irma — Ir al inicio">
           <img
-            src="assets/images/logo-wordmark.svg"
+            src="assets/images/logo-header-original.png"
             alt="Doña Irma — Tamales y Humitas"
-            width="162"
-            height="50"
+            width="156"
+            height="53"
+            fetchpriority="high"
           />
         </a>
 
@@ -512,10 +513,20 @@
     <footer class="site-footer">
       <div class="container">
         <div class="footer-top">
-          <div class="footer-brand">
-            <strong>Doña Irma</strong>
-            <span>Tamales y humitas · Cajamarca, Perú</span>
-          </div>
+          <a class="footer-brand-row" href="#inicio" aria-label="Doña Irma — Volver al inicio">
+            <img
+              class="footer-emblem-img"
+              src="assets/images/logo-emblema-original.png"
+              alt="Emblema Doña Irma — Tamales y Humitas"
+              width="84"
+              height="56"
+              loading="lazy"
+            />
+            <div class="footer-brand">
+              <strong>Doña Irma</strong>
+              <span>Tamales y humitas · Cajamarca, Perú</span>
+            </div>
+          </a>
 
           <nav class="footer-nav" aria-label="Navegación de pie de página">
             <a href="#productos">Productos</a>

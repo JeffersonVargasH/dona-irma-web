@@ -51,14 +51,14 @@
 
 .brand-wordmark {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   line-height: 1;
 }
 
 .brand-wordmark img {
-  height: 50px;
+  height: 52px;
   width: auto;
+  object-fit: contain;
 }
 
 .header-right {
@@ -776,6 +776,19 @@
   flex-wrap: wrap;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-emblem-img {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
 }
 
 .footer-brand strong {
