@@ -20,25 +20,25 @@ Para este proyecto se eligió una **arquitectura estática modular (HTML5 semán
 
 ```text
 dona-irma-web/
-├── index.html                      # Estructura semántica principal, SEO y Open Graph
-├── favicon.svg                     # Favicon vectorial con emblema dorado "DI"
-├── vercel.json                     # Configuración lista para despliegue en Vercel
-├── .gitignore                      # Exclusión de archivos temporales y secretos
-├── README.md                       # Documentación técnica y guía de despliegue
+├── index.html                           # Estructura semántica principal, SEO y Open Graph
+├── favicon.png                          # Favicon oficial generado desde el emblema original
+├── vercel.json                          # Configuración lista para despliegue en Vercel
+├── .gitignore                           # Exclusión de archivos temporales y secretos
+├── README.md                            # Documentación técnica y guía de despliegue
 ├── css/
-│   ├── variables.css               # Paleta de colores, fuentes, espaciados y tokens
-│   ├── base.css                    # Reset, tipografía base, botones y accesibilidad
-│   └── components.css              # Estilos de Header, Hero, Productos, Eventos y Responsive
+│   ├── variables.css                    # Paleta de colores, fuentes, espaciados y tokens
+│   ├── base.css                         # Reset, tipografía base, botones y accesibilidad
+│   └── components.css                   # Estilos de Header, Hero, Productos, Eventos y Responsive
 ├── js/
-│   └── main.js                     # Configuración central de WhatsApp y menú móvil accesible
+│   └── main.js                          # Configuración central de WhatsApp y menú móvil accesible
 └── assets/
     └── images/
-        ├── logo-emblema.svg        # Emblema circular dorado "DI" reconstruido en SVG
-        ├── logo-horizontal.svg     # Versión horizontal completa del logo Doña Irma
-        ├── og-cover.svg            # Portada Open Graph para compartir en redes/WhatsApp
-        ├── hero-referencia.jpg     # Fotografía referencial principal (reemplazable)
-        ├── tamales-referencia.jpg  # Fotografía referencial de tamales (reemplazable)
-        └── humitas-referencia.jpg  # Fotografía referencial de humitas (reemplazable)
+        ├── logo-header-original.png     # Logotipo horizontal oficial (Header)
+        ├── logo-emblema-original.png    # Emblema ovalado oficial (Footer / Identidad)
+        ├── og-cover.png                 # Portada Open Graph para compartir en WhatsApp y redes
+        ├── hero-referencia.jpg          # Fotografía ilustrativa de respaldo
+        ├── tamales-referencia.jpg       # Fotografía ilustrativa de tamales (reemplazable)
+        └── humitas-referencia.jpg       # Fotografía ilustrativa de humitas (reemplazable)
 ```
 
 ---
