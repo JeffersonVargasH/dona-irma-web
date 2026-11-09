@@ -15,7 +15,7 @@
       tamales: 'Hola Doña Irma, quisiera consultar las presentaciones y precios disponibles de tamales.',
       humitas: 'Hola Doña Irma, quisiera consultar las presentaciones y precios disponibles de humitas.',
       delivery: 'Hola Doña Irma, quisiera consultar el costo de delivery en Cajamarca para un pedido.',
-      recojo: 'Hola Doña Irma, quisiera confirmar el horario y disponibilidad para recoger un pedido en tienda.',
+      recojo: 'Hola Doña Irma, quisiera confirmar el horario y disponibilidad para acercarme a recoger un pedido.',
       eventos: 'Hola Doña Irma, quisiera cotizar un encargo de tamales y humitas para una reunión o evento.'
     }
   };
