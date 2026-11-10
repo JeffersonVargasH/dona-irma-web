@@ -14,7 +14,7 @@
       general: 'Hola Doña Irma, quisiera saber si tiene tamales y humitas disponibles para hoy.',
       tamales: 'Hola Doña Irma, quisiera hacer un pedido de tamales para hoy.',
       humitas: 'Hola Doña Irma, quisiera hacer un pedido de humitas para hoy.',
-      delivery: 'Hola Doña Irma, quisiera hacer un pedido y consultar el costo de delivery en Cajamarca.',
+      delivery: 'Hola Doña Irma, quisiera hacer un pedido y consultar el costo de delivery para ... (indicar dirección o referencia)',
       recojo: 'Hola Doña Irma, quisiera saber si tiene tamales y humitas disponibles para pasar a recoger hoy.',
       eventos: 'Hola Doña Irma, quisiera cotizar un encargo de tamales y humitas para un evento o reunión.'
     }
