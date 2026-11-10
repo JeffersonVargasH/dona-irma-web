@@ -11,12 +11,12 @@
     principalPhone: '51947478186', // 947 478 186 — Línea oficial principal (todos los pedidos)
     alternativoPhone: '51981194366', // 981 194 366 — Línea alternativa de atención / respaldo
     messages: {
-      general: 'Hola Doña Irma, quisiera consultar qué tamales y humitas tienen disponibles para hoy.',
-      tamales: 'Hola Doña Irma, quisiera consultar las presentaciones y precios disponibles de tamales.',
-      humitas: 'Hola Doña Irma, quisiera consultar las presentaciones y precios disponibles de humitas.',
-      delivery: 'Hola Doña Irma, quisiera consultar el costo de delivery en Cajamarca para un pedido.',
-      recojo: 'Hola Doña Irma, quisiera confirmar el horario y disponibilidad para acercarme a recoger un pedido.',
-      eventos: 'Hola Doña Irma, quisiera cotizar un encargo de tamales y humitas para una reunión o evento.'
+      general: 'Hola Doña Irma, quisiera saber si tiene tamales y humitas disponibles para hoy.',
+      tamales: 'Hola Doña Irma, quisiera hacer un pedido de tamales para hoy.',
+      humitas: 'Hola Doña Irma, quisiera hacer un pedido de humitas para hoy.',
+      delivery: 'Hola Doña Irma, quisiera hacer un pedido y consultar el costo de delivery en Cajamarca.',
+      recojo: 'Hola Doña Irma, quisiera saber si tiene tamales y humitas disponibles para pasar a recoger hoy.',
+      eventos: 'Hola Doña Irma, quisiera cotizar un encargo de tamales y humitas para un evento o reunión.'
     }
   };
 
