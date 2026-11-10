@@ -8,8 +8,8 @@
 
   /* 1. Configuración centralizada de números y mensajes de WhatsApp */
   const WHATSAPP_CONFIG = {
-    pedidosPhone: '51947478186', // 947 478 186 — Pedidos del día / familiares
-    eventosPhone: '51981194366', // 981 194 366 — Encargos / Eventos (+40 und.)
+    principalPhone: '51947478186', // 947 478 186 — Línea oficial principal (todos los pedidos)
+    alternativoPhone: '51981194366', // 981 194 366 — Línea alternativa de atención / respaldo
     messages: {
       general: 'Hola Doña Irma, quisiera consultar qué tamales y humitas tienen disponibles para hoy.',
       tamales: 'Hola Doña Irma, quisiera consultar las presentaciones y precios disponibles de tamales.',
@@ -29,12 +29,12 @@
     const links = document.querySelectorAll('[data-wa-intent]');
     links.forEach(function (link) {
       const intent = link.getAttribute('data-wa-intent');
-      if (intent === 'eventos') {
-        link.href = buildWhatsAppUrl(WHATSAPP_CONFIG.eventosPhone, WHATSAPP_CONFIG.messages.eventos);
-      } else {
-        const msg = WHATSAPP_CONFIG.messages[intent] || WHATSAPP_CONFIG.messages.general;
-        link.href = buildWhatsAppUrl(WHATSAPP_CONFIG.pedidosPhone, msg);
-      }
+      const targetNumber = link.getAttribute('data-wa-target') === 'alternativo'
+        ? WHATSAPP_CONFIG.alternativoPhone
+        : WHATSAPP_CONFIG.principalPhone;
+
+      const msg = WHATSAPP_CONFIG.messages[intent] || WHATSAPP_CONFIG.messages.general;
+      link.href = buildWhatsAppUrl(targetNumber, msg);
     });
   }
 
@@ -44,6 +44,7 @@
     const typeSelect = document.getElementById('qo-type');
     const deliverySelect = document.getElementById('qo-delivery');
     const submitBtn = document.getElementById('qo-submit');
+    const altSubmitBtn = document.getElementById('qo-alt-submit');
     const routeIndicator = document.getElementById('qo-route-indicator');
 
     if (!productSelect || !typeSelect || !deliverySelect || !submitBtn) return;
@@ -54,22 +55,25 @@
       const delivery = deliverySelect.value;
 
       const isEvent = orderType === 'encargo';
-      const targetPhone = isEvent ? WHATSAPP_CONFIG.eventosPhone : WHATSAPP_CONFIG.pedidosPhone;
-
       let message = '';
+
       if (isEvent) {
         message = 'Hola Doña Irma, quisiera cotizar un encargo para evento (+40 unidades) de ' + product + '. Modalidad preferida: ' + delivery + '.';
-        if (routeIndicator) {
-          routeIndicator.textContent = 'Atención Eventos · 981 194 366';
-        }
       } else {
         message = 'Hola Doña Irma, quisiera pedir ' + product + ' (' + orderType + '). Modalidad: ' + delivery + '.';
-        if (routeIndicator) {
-          routeIndicator.textContent = 'Pedidos del día · 947 478 186';
-        }
       }
 
-      submitBtn.href = buildWhatsAppUrl(targetPhone, message);
+      if (routeIndicator) {
+        routeIndicator.textContent = 'Canal oficial: 947 478 186';
+      }
+
+      // El botón principal siempre va a la línea oficial 947 478 186
+      submitBtn.href = buildWhatsAppUrl(WHATSAPP_CONFIG.principalPhone, message);
+
+      // Si existe el enlace alternativo, lleva el mismo mensaje a la línea secundaria 981 194 366
+      if (altSubmitBtn) {
+        altSubmitBtn.href = buildWhatsAppUrl(WHATSAPP_CONFIG.alternativoPhone, message);
+      }
     }
 
     productSelect.addEventListener('change', updateQuickOrderLink);

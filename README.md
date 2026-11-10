@@ -76,8 +76,8 @@ Las imágenes actuales están etiquetadas de forma transparente como **imágenes
 
 ### Confirmar datos comerciales en el código
 - **Números y mensajes de WhatsApp**: Están centralizados en `js/main.js` (objeto `WHATSAPP_CONFIG`) y en los atributos `href` de `index.html`:
-  - Pedidos habituales: `947 478 186` (`51947478186`)
-  - Eventos y cotizaciones: `981 194 366` (`51981194366`)
+  - **Línea Principal (Oficial)**: `947 478 186` (`51947478186`) — atiende todos los pedidos, consultas, tamales, humitas, recojo y delivery.
+  - **Línea Alternativa / Respaldo**: `981 194 366` (`51981194366`) — segunda línea disponible para cualquier consulta o pedido si el cliente lo prefiere o como respaldo.
 - **Ubicación y Condiciones de Eventos**: En `index.html` (secciones `#eventos` y `#entrega-pagos`), una vez que el negocio confirme de forma definitiva la dirección exacta y las condiciones de eventos, puedes retirar las etiquetas `.badge-pending` y `.conditions-badge`.
 
 ---

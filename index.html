@@ -90,7 +90,7 @@
   <div class="topbar">
     <div class="container topbar-inner">
       <span>Cajamarca, Perú · Pedidos y consultas por WhatsApp</span>
-      <span>Tamales y humitas Doña Irma</span>
+      <span>WhatsApp Principal: 947 478 186 · Línea alternativa: 981 194 366</span>
     </div>
   </div>
 
@@ -140,15 +140,15 @@
         <a href="#entregas">Entregas y recojo <span>→</span></a>
       </div>
       <div class="mobile-nav-ctas">
-        <a class="btn btn-terracotta" data-wa-intent="general"
+        <a class="btn btn-terracotta" data-wa-intent="general" data-wa-target="principal"
           href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
           target="_blank" rel="noopener noreferrer">
-          Pedidos · 947 478 186
+          WhatsApp Principal · 947 478 186
         </a>
-        <a class="btn btn-outline-card" data-wa-intent="eventos"
-          href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
+        <a class="btn btn-outline-card" data-wa-intent="general" data-wa-target="alternativo"
+          href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
           target="_blank" rel="noopener noreferrer">
-          Eventos · 981 194 366
+          Línea alternativa · 981 194 366
         </a>
       </div>
     </nav>
@@ -339,10 +339,10 @@
               </div>
               <div>
                 <h3>Arma tu consulta en segundos</h3>
-                <p>Elige lo que buscas y te llevaremos al WhatsApp correspondiente con el mensaje listo.</p>
+                <p>Elige lo que buscas y te llevaremos a WhatsApp con el mensaje redactado.</p>
               </div>
             </div>
-            <span class="quick-order-route-indicator" id="qo-route-indicator">Pedidos del día · 947 478 186</span>
+            <span class="quick-order-route-indicator" id="qo-route-indicator">Canal oficial: 947 478 186</span>
           </div>
 
           <div class="quick-order-controls">
@@ -360,7 +360,7 @@
               <select id="qo-type" class="order-select">
                 <option value="para hoy / compartir en casa">Para hoy / compartir en casa</option>
                 <option value="pedido familiar (10 a 35 und.)">Pedido familiar (10 a 35 und.)</option>
-                <option value="encargo">Encargo para evento (40+ und.)</option>
+                <option value="encargo para evento">Encargo para reunión / evento (40+ und.)</option>
               </select>
             </div>
 
@@ -376,6 +376,15 @@
               href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20pedir%20tamales%20y%20humitas."
               target="_blank" rel="noopener noreferrer">
               Enviar por WhatsApp ↗
+            </a>
+          </div>
+
+          <div class="quick-order-footer">
+            <span>¿No te responden de inmediato o prefieres comunicarte por nuestra otra línea?</span>
+            <a id="qo-alt-submit" class="quick-order-alt-link"
+              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20pedir%20tamales%20y%20humitas."
+              target="_blank" rel="noopener noreferrer">
+              Enviar a línea alternativa (981 194 366) ↗
             </a>
           </div>
         </div>
@@ -396,11 +405,19 @@
             Cuéntanos cuántos tamales o humitas necesitas y para cuándo. Coordinamos los detalles de tu encargo por
             WhatsApp.
           </p>
-          <a class="btn btn-terracotta" data-wa-intent="eventos"
-            href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
+          <a class="btn btn-terracotta" data-wa-intent="eventos" data-wa-target="principal"
+            href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
             target="_blank" rel="noopener noreferrer">
             Consultar un encargo ↗
           </a>
+          <div class="events-alt-hint">
+            <span>¿Prefieres comunicarte por nuestra otra línea?</span>
+            <a data-wa-intent="eventos" data-wa-target="alternativo"
+              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
+              target="_blank" rel="noopener noreferrer">
+              Escribir al 981 194 366 ↗
+            </a>
+          </div>
         </div>
 
         <!-- 3 Tarjetas con Números Dorados -->
@@ -544,15 +561,15 @@
           </p>
         </div>
         <div class="cta-gold-actions">
-          <a class="btn btn-forest" data-wa-intent="general"
+          <a class="btn btn-forest" data-wa-intent="general" data-wa-target="principal"
             href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
             target="_blank" rel="noopener noreferrer">
-            WhatsApp 947 478 186 ↗
+            WhatsApp Principal: 947 478 186 ↗
           </a>
-          <a class="btn btn-outline-forest" data-wa-intent="eventos"
-            href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
+          <a class="btn btn-outline-forest" data-wa-intent="general" data-wa-target="alternativo"
+            href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
             target="_blank" rel="noopener noreferrer">
-            WhatsApp 981 194 366 ↗
+            Línea alternativa: 981 194 366 ↗
           </a>
         </div>
       </div>
@@ -578,12 +595,14 @@
           <a href="#productos">Productos</a>
           <a href="#eventos">Encargos</a>
           <a href="#entregas">Recojo y delivery</a>
+          <a data-wa-intent="general" data-wa-target="principal" href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener noreferrer">WhatsApp 947 478 186</a>
+          <a data-wa-intent="general" data-wa-target="alternativo" href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener noreferrer">Línea alt. 981 194 366</a>
         </nav>
       </div>
 
       <div class="footer-bottom">
         <span>© <span id="current-year">2026</span> Doña Irma · Cajamarca, Perú.</span>
-        <span>Fotos ilustrativas · Atención directa por WhatsApp.</span>
+        <span>Atención directa por WhatsApp · Línea principal: 947 478 186 · Alternativa: 981 194 366</span>
       </div>
     </div>
   </footer>
@@ -593,15 +612,15 @@
          ===================================================================== -->
   <div class="mobile-sticky-bar" aria-label="Acciones rápidas en móvil">
     <div class="mobile-sticky-grid">
-      <a class="btn btn-terracotta" data-wa-intent="general"
+      <a class="btn btn-terracotta" data-wa-intent="general" data-wa-target="principal"
         href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
         target="_blank" rel="noopener noreferrer">
-        Pedir hoy · 947 478 186
+        WhatsApp · 947 478 186
       </a>
-      <a class="btn btn-outline-card" data-wa-intent="eventos"
-        href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
+      <a class="btn btn-outline-card" data-wa-intent="general" data-wa-target="alternativo"
+        href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20consultar%20qu%C3%A9%20tamales%20y%20humitas%20tienen%20disponibles%20para%20hoy."
         target="_blank" rel="noopener noreferrer">
-        Eventos ↗
+        Línea 2 · 981 194 366
       </a>
     </div>
   </div>

@@ -639,6 +639,59 @@
   background-color: #FFFFFF;
 }
 
+.quick-order-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.quick-order-alt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--forest);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-strong);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.quick-order-alt-link:hover {
+  background-color: #FFFFFF;
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+.events-alt-hint {
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: rgba(247, 243, 235, 0.78);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.events-alt-hint a {
+  color: var(--gold);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.events-alt-hint a:hover {
+  color: #FFFFFF;
+}
+
 /* --------------------------------------------------------------------------
    D. PEDIDOS PARA EVENTOS (Sección Verde Bosque + 3 Cards con Números Dorados)
    -------------------------------------------------------------------------- */
