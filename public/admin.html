@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es-PE">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#263529" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Panel Doña Irma — Gestión de Pedidos y Precios</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="manifest" href="manifest-admin.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pedidos Doña Irma" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script type="module" src="js/admin.js"></script>
+</head>
+
+<body class="app-body">
+  <header class="app-header">
+    <div class="container app-header-inner">
+      <a class="app-brand" href="/" aria-label="Volver al sitio público de Doña Irma">
+        <img src="assets/images/logo-header-original.png" alt="Doña Irma" width="130" height="44" />
+        <span class="app-brand-tag">Panel Doña Irma</span>
+      </a>
+      <div class="app-header-actions">
+        <a class="btn btn-outline-card btn-sm" href="/">Ver tienda</a>
+        <button type="button" class="btn btn-outline-card btn-sm" id="admin-logout-btn" hidden>Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <!-- Vista Login -->
+      <section class="admin-login-shell" id="admin-login-view" hidden>
+        <div class="app-card admin-login-card">
+          <span class="eyebrow">Acceso privado</span>
+          <h1>Gestión de pedidos</h1>
+          <p>Ingresa la contraseña de Doña Irma para ver el tablero Kanban y administrar precios.</p>
+          <form class="admin-login-form" id="admin-login-form">
+            <div class="form-field">
+              <label for="admin-password">Contraseña</label>
+              <div class="password-input-wrap">
+                <input type="password" id="admin-password" class="form-input" autocomplete="current-password" required />
+                <button type="button" class="btn btn-outline-card btn-sm" id="admin-toggle-pw" aria-label="Mostrar u ocultar contraseña">Ver</button>
+              </div>
+            </div>
+            <div class="alert-error" id="admin-login-error" role="alert" hidden></div>
+            <button type="submit" class="btn btn-terracotta" id="admin-login-submit">Ingresar al panel</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Vista Panel -->
+      <section class="admin-shell" id="admin-dashboard-view" hidden>
+        <div class="admin-toolbar">
+          <div class="admin-view-tabs" role="tablist" aria-label="Vistas del panel">
+            <button type="button" class="admin-view-tab is-active" data-admin-view="kanban" role="tab" aria-selected="true">
+              Pedidos
+            </button>
+            <button type="button" class="admin-view-tab" data-admin-view="catalog" role="tab" aria-selected="false">
+              Catálogo y precios
+            </button>
+            <button type="button" class="admin-view-tab" data-admin-view="business" role="tab" aria-selected="false">
+              Mi negocio
+            </button>
+          </div>
+
+          <div class="admin-toolbar-actions">
+            <button type="button" class="btn btn-outline-card btn-sm" id="admin-sound-btn" aria-pressed="false">Sonido: OFF</button>
+            <button type="button" class="btn btn-outline-card btn-sm" id="admin-pause-btn" aria-pressed="false">Pausar web</button>
+            <button type="button" class="btn btn-terracotta btn-sm" id="admin-open-manual-btn">+ Pedido manual</button>
+            <button type="button" class="btn btn-forest btn-sm" id="admin-refresh-btn">Actualizar</button>
+          </div>
+        </div>
+
+        <div class="alert-error" id="admin-error-banner" role="alert" hidden></div>
+        <div class="alert-info" id="admin-status-banner" hidden></div>
+
+        <!-- Tab Kanban -->
+        <div id="admin-kanban-panel">
+          <div class="admin-kpi-grid" id="admin-kpis">
+            <div class="admin-kpi-card">
+              <span>Nuevos</span>
+              <strong id="kpi-nuevo">0</strong>
+            </div>
+            <div class="admin-kpi-card">
+              <span>En preparación</span>
+              <strong id="kpi-preparando">0</strong>
+            </div>
+            <div class="admin-kpi-card">
+              <span>Listos / camino</span>
+              <strong id="kpi-listo">0</strong>
+            </div>
+            <div class="admin-kpi-card">
+              <span>Ventas de hoy</span>
+              <strong id="kpi-today-amount">S/ 0.00</strong>
+              <small class="admin-kpi-sub" id="kpi-pending-units">0 und. por preparar</small>
+            </div>
+          </div>
+
+          <section class="admin-production-bar" id="admin-production-bar" aria-label="Resumen de producción pendiente">
+            <div class="admin-production-head">
+              <span class="admin-production-title">Producción pendiente (Nuevo + En preparación)</span>
+              <span class="admin-production-total" id="admin-production-total">0 pedidos · 0 und.</span>
+            </div>
+            <div class="admin-production-chips" id="admin-production-chips"></div>
+          </section>
+
+          <section class="admin-cash-bar" id="admin-cash-bar" aria-label="Resumen de caja de hoy">
+            <span class="admin-cash-title">Caja de hoy</span>
+            <div class="admin-cash-pills">
+              <span class="cash-pill cash-pill-yape">Yape / Plin: <strong id="cash-yape">S/ 0.00</strong></span>
+              <span class="cash-pill cash-pill-cash">Efectivo: <strong id="cash-efectivo">S/ 0.00</strong></span>
+              <span class="cash-pill cash-pill-pending">Por cobrar: <strong id="cash-pendiente">S/ 0.00</strong></span>
+            </div>
+          </section>
+
+          <div class="admin-filter-bar" id="admin-filter-bar" aria-label="Buscar y filtrar pedidos">
+            <div class="admin-filter-top">
+              <div class="admin-search-wrap">
+                <input type="search" id="admin-search" class="form-input"
+                  placeholder="Buscar por código, cliente o celular..." aria-label="Buscar pedidos" />
+              </div>
+
+              <div class="admin-density-toggle" role="group" aria-label="Densidad de tarjetas">
+                <button type="button" class="admin-density-btn is-active" data-density="detailed" aria-pressed="true">
+                  Vista detallada
+                </button>
+                <button type="button" class="admin-density-btn" data-density="compact" aria-pressed="false">
+                  Vista resumida
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-filter-chips" role="group" aria-label="Filtros rápidos">
+              <button type="button" class="admin-filter-chip is-active" data-admin-filter="todos" aria-pressed="true">Todos</button>
+              <button type="button" class="admin-filter-chip" data-admin-filter="urgentes" aria-pressed="false">Urgentes (Hoy)</button>
+              <button type="button" class="admin-filter-chip" data-admin-filter="delivery" aria-pressed="false">Delivery</button>
+              <button type="button" class="admin-filter-chip" data-admin-filter="recojo" aria-pressed="false">Recojo</button>
+              <button type="button" class="admin-filter-chip" data-admin-filter="eventos" aria-pressed="false">Eventos 40+</button>
+              <button type="button" class="admin-filter-chip" data-admin-filter="sin-delivery" aria-pressed="false">Falta delivery</button>
+            </div>
+
+            <div class="priority-legend" aria-label="Leyenda de prioridad por fecha">
+              <span class="priority-legend-item"><i class="legend-dot legend-urgent" aria-hidden="true"></i> Hoy / Atrasado</span>
+              <span class="priority-legend-item"><i class="legend-dot legend-soon" aria-hidden="true"></i> Mañana / Pasado</span>
+              <span class="priority-legend-item"><i class="legend-dot legend-planned" aria-hidden="true"></i> 3+ días</span>
+            </div>
+
+            <div class="admin-filter-summary" id="admin-filter-summary" hidden>
+              <span id="admin-filter-count"></span>
+              <button type="button" class="admin-clear-filters-btn" id="admin-clear-filters">Limpiar filtros</button>
+            </div>
+          </div>
+
+          <section class="admin-pending-tray" id="admin-pending-tray" hidden aria-label="Pedidos web por confirmar">
+            <div class="admin-pending-head">
+              <div>
+                <h2>Por confirmar (<span id="pending-tray-count">0</span>)</h2>
+                <p>Revisa los pedidos nuevos que llegan de la web antes de pasarlos a cocina.</p>
+              </div>
+            </div>
+            <div class="admin-pending-list" id="admin-pending-list"></div>
+          </section>
+
+          <!-- Pestañas móviles para no hacer scroll horizontal -->
+          <div class="admin-mobile-tabs" id="admin-mobile-tabs" role="tablist" aria-label="Filtrar estado en móvil" style="margin-top: 1rem;">
+            <button type="button" class="admin-mobile-tab is-active" data-mobile-col="nuevo">Nuevos (0)</button>
+            <button type="button" class="admin-mobile-tab" data-mobile-col="preparando">Preparando (0)</button>
+            <button type="button" class="admin-mobile-tab" data-mobile-col="listo">Listos (0)</button>
+            <button type="button" class="admin-mobile-tab" data-mobile-col="entregado">Entregados (0)</button>
+            <button type="button" class="admin-mobile-tab" data-mobile-col="cancelado">Cancelados (0)</button>
+          </div>
+
+          <div class="kanban-board" id="kanban-board" style="margin-top: 1rem;">
+            <section class="kanban-col" data-col="nuevo">
+              <div class="kanban-col-head">
+                <h2>Nuevos</h2>
+                <span class="kanban-count" id="count-nuevo">0</span>
+              </div>
+              <div class="kanban-list" id="col-nuevo"></div>
+            </section>
+
+            <section class="kanban-col" data-col="preparando">
+              <div class="kanban-col-head">
+                <h2>En preparación</h2>
+                <span class="kanban-count" id="count-preparando">0</span>
+              </div>
+              <div class="kanban-list" id="col-preparando"></div>
+            </section>
+
+            <section class="kanban-col" data-col="listo">
+              <div class="kanban-col-head">
+                <h2>Listo / En camino</h2>
+                <span class="kanban-count" id="count-listo">0</span>
+              </div>
+              <div class="kanban-list" id="col-listo"></div>
+            </section>
+
+            <section class="kanban-col" data-col="entregado">
+              <div class="kanban-col-head">
+                <h2>Entregados</h2>
+                <span class="kanban-count" id="count-entregado">0</span>
+              </div>
+              <div class="kanban-list" id="col-entregado"></div>
+            </section>
+
+            <section class="kanban-col is-mobile-only-col" data-col="cancelado" hidden>
+              <div class="kanban-col-head">
+                <h2>Cancelados</h2>
+                <span class="kanban-count" id="count-cancelado-m">0</span>
+              </div>
+              <div class="kanban-list" id="col-cancelado-mobile"></div>
+            </section>
+          </div>
+
+          <details class="canceled-drawer" id="canceled-drawer">
+            <summary>Ver pedidos cancelados (<span id="count-cancelado">0</span>)</summary>
+            <div class="canceled-grid" id="col-cancelado"></div>
+          </details>
+        </div>
+
+        <!-- Tab Catálogo -->
+        <div id="admin-catalog-panel" hidden>
+          <div class="catalog-admin-grid" id="admin-catalog-list"></div>
+
+          <section class="app-card" style="margin-top: 1.25rem;">
+            <h2 style="font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 0.85rem;">+ Agregar nueva presentación</h2>
+            <form id="admin-add-product-form" class="admin-login-form">
+              <div class="catalog-admin-row">
+                <div class="form-field">
+                  <label for="new-prod-name">Nombre *</label>
+                  <input type="text" id="new-prod-name" class="form-input" maxlength="60" placeholder="Ej. Tamal verde" required />
+                </div>
+                <div class="form-field">
+                  <label for="new-prod-category">Categoría *</label>
+                  <select id="new-prod-category" class="form-select">
+                    <option value="tamal">Tamales</option>
+                    <option value="humita">Humitas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="catalog-admin-row">
+                <div class="form-field">
+                  <label for="new-prod-price">Precio unitario (S/) *</label>
+                  <input type="number" id="new-prod-price" class="form-input" step="0.10" min="0.50" max="1000" value="2.50" required />
+                </div>
+                <div class="form-field">
+                  <label for="new-prod-desc">Descripción corta</label>
+                  <input type="text" id="new-prod-desc" class="form-input" maxlength="120" placeholder="Ej. Con culantro y chancho" />
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-forest">Agregar al catálogo</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- Tab Mi Negocio (Base SaaS / Tenant) -->
+        <div id="admin-business-panel" hidden>
+          <div class="business-admin-grid">
+            <section class="app-card">
+              <h2 class="business-section-title">Identidad, contacto y colores</h2>
+              <p class="business-section-sub">Personaliza cómo ven tu tienda los clientes. Todos los cambios se validan en el servidor.</p>
+
+              <form id="admin-business-form" class="admin-login-form">
+                <div class="catalog-admin-row">
+                  <div class="form-field">
+                    <label for="biz-name">Nombre del negocio *</label>
+                    <input type="text" id="biz-name" class="form-input" maxlength="60" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="biz-city">Ciudad / ubicación</label>
+                    <input type="text" id="biz-city" class="form-input" maxlength="60" />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="biz-tagline">Lema o descripción corta</label>
+                  <input type="text" id="biz-tagline" class="form-input" maxlength="100" />
+                </div>
+
+                <div class="catalog-admin-row">
+                  <div class="form-field">
+                    <label for="biz-wa-primary">WhatsApp principal *</label>
+                    <input type="tel" id="biz-wa-primary" class="form-input" maxlength="20" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="biz-wa-secondary">WhatsApp alternativo</label>
+                    <input type="tel" id="biz-wa-secondary" class="form-input" maxlength="20" />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="biz-address">Dirección de recojo</label>
+                  <input type="text" id="biz-address" class="form-input" maxlength="140" />
+                </div>
+
+                <div class="form-field">
+                  <label for="biz-maps-url">Enlace Google Maps (https://...)</label>
+                  <input type="url" id="biz-maps-url" class="form-input" maxlength="300" placeholder="https://www.google.com/maps/..." />
+                </div>
+
+                <div class="form-field">
+                  <label for="biz-schedule">Horario / nota de atención</label>
+                  <input type="text" id="biz-schedule" class="form-input" maxlength="160" />
+                </div>
+
+                <div class="form-field">
+                  <label for="biz-payment-info">Medios de pago visibles (Yape / Plin / Efectivo)</label>
+                  <input type="text" id="biz-payment-info" class="form-input" maxlength="180" />
+                </div>
+
+                <div class="form-field">
+                  <label>Paleta de color de tu tienda</label>
+                  <div class="theme-presets-grid" id="biz-theme-presets" role="radiogroup" aria-label="Paleta de color"></div>
+                </div>
+
+                <div class="form-field">
+                  <div class="business-list-head">
+                    <label>Zonas y tarifas de delivery</label>
+                    <button type="button" class="btn btn-outline-card btn-sm" id="biz-add-zone-btn">+ Zona</button>
+                  </div>
+                  <div class="business-dynamic-list" id="biz-zones-list"></div>
+                </div>
+
+                <div class="form-field">
+                  <div class="business-list-head">
+                    <label>Categorías de productos</label>
+                    <button type="button" class="btn btn-outline-card btn-sm" id="biz-add-cat-btn">+ Categoría</button>
+                  </div>
+                  <div class="business-dynamic-list" id="biz-categories-list"></div>
+                </div>
+
+                <div>
+                  <button type="submit" class="btn btn-terracotta" id="biz-save-btn">Guardar configuración del negocio</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="app-card business-qr-card">
+              <h2 class="business-section-title">Código QR de tu tienda</h2>
+              <p class="business-section-sub">Imprímelo para tu mostrador, bolsas o compártelo en redes para recibir pedidos sin comisiones.</p>
+              <div class="business-qr-box" id="admin-qr-preview" aria-label="Vista previa de código QR"></div>
+              <p class="business-qr-url" id="admin-qr-url"></p>
+              <div class="business-qr-actions">
+                <button type="button" class="btn btn-forest btn-sm" id="admin-qr-download">Descargar QR (SVG)</button>
+                <button type="button" class="btn btn-outline-card btn-sm" id="admin-qr-copy-url">Copiar enlace</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Pedido Manual -->
+  <div class="modal-backdrop" id="manual-order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="manual-modal-title">Registrar pedido manual</h2>
+        <button type="button" class="modal-close" id="manual-close-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="manual-order-form" class="admin-login-form">
+        <div class="modal-form-grid">
+          <div class="form-field">
+            <label for="manual-name">Nombre cliente *</label>
+            <input type="text" id="manual-name" class="form-input" maxlength="60" required placeholder="Ej. Lucía Quispe" />
+          </div>
+          <div class="form-field">
+            <label for="manual-phone">Celular / WhatsApp *</label>
+            <input type="tel" id="manual-phone" class="form-input" maxlength="20" required placeholder="Ej. 912345678" />
+          </div>
+        </div>
+
+        <div class="modal-form-grid">
+          <div class="form-field">
+            <label for="manual-mode">Modalidad</label>
+            <select id="manual-mode" class="form-select">
+              <option value="recojo">Recojo (frente a MegaPlaza)</option>
+              <option value="delivery">Delivery en Cajamarca</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="manual-scheduled">Para cuándo</label>
+            <div class="manual-schedule-row">
+              <input type="text" id="manual-scheduled" class="form-input" maxlength="80" value="Hoy"
+                placeholder="Hoy, Mañana o texto" />
+              <input type="date" id="manual-date" class="form-input manual-date-input"
+                aria-label="Elegir fecha exacta para pedido manual" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-form-grid" id="manual-delivery-fields" hidden>
+          <div class="form-field">
+            <label for="manual-address">Dirección / referencia</label>
+            <input type="text" id="manual-address" class="form-input" maxlength="140" placeholder="Ej. Jr. Lima 200" />
+          </div>
+          <div class="form-field">
+            <label for="manual-fee">Costo delivery (S/)</label>
+            <input type="number" id="manual-fee" class="form-input" step="0.50" min="0" max="500" value="0.00" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Cantidades</label>
+          <div class="manual-items-list" id="manual-items-list"></div>
+          <div class="manual-live-total" id="manual-live-total" aria-live="polite">
+            Total: 0 und. · Productos S/ 0.00
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="manual-notes">Notas (opcional)</label>
+          <input type="text" id="manual-notes" class="form-input" maxlength="200" placeholder="Ej. Encargo por WhatsApp" />
+        </div>
+
+        <div class="alert-error" id="manual-error" role="alert" hidden></div>
+
+        <div class="track-actions-row">
+          <button type="submit" class="btn btn-terracotta" id="manual-submit-btn">Guardar pedido</button>
+          <button type="button" class="btn btn-outline-card" id="manual-cancel-btn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+
+</html>

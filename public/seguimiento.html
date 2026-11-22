@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es-PE">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#263529" />
+  <title>Seguimiento de Pedido — Doña Irma | Cajamarca</title>
+  <meta name="description" content="Consulta en qué estado se encuentra tu pedido de tamales y humitas en Doña Irma." />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script type="module" src="js/tracking.js"></script>
+</head>
+
+<body class="app-body">
+  <header class="app-header">
+    <div class="container app-header-inner">
+      <a class="app-brand" href="/" aria-label="Volver al inicio de Doña Irma">
+        <img src="assets/images/logo-header-original.png" alt="Doña Irma" width="130" height="44" />
+        <span class="app-brand-tag">Seguimiento</span>
+      </a>
+      <div class="app-header-actions">
+        <a class="btn btn-outline-card btn-sm" href="/#armar-pedido">Hacer un pedido</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container track-shell">
+      <div class="track-intro">
+        <span class="eyebrow">Estado en tiempo real</span>
+        <h1>Sigue tu pedido</h1>
+        <p>Si abriste tu enlace de seguimiento lo cargamos automáticamente, o busca con tu código y los últimos 4 dígitos de tu celular.</p>
+      </div>
+
+      <section class="app-card" aria-label="Buscar pedido">
+        <form class="track-search-form" id="track-search-form" novalidate>
+          <div class="form-field">
+            <label for="track-code">Código de pedido</label>
+            <input type="text" id="track-code" class="form-input" maxlength="20" placeholder="Ej. DI-1001" autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="track-last4">Últimos 4 dígitos de tu celular</label>
+            <input type="tel" id="track-last4" class="form-input" maxlength="4" inputmode="numeric" placeholder="Ej. 4321" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-terracotta">Buscar pedido</button>
+        </form>
+      </section>
+
+      <div class="alert-error" id="track-error" role="alert" hidden></div>
+      <div class="alert-info" id="track-loading" hidden>Buscando información de tu pedido...</div>
+
+      <section class="app-card track-status-card" id="track-result" hidden aria-live="polite">
+        <div class="track-head">
+          <div>
+            <div class="track-code-row">
+              <span class="track-code-label" id="track-order-code">DI-1001</span>
+              <button type="button" class="track-copy-code-btn" id="track-copy-code-btn">Copiar código</button>
+            </div>
+            <h2 class="track-title" id="track-greeting">Hola</h2>
+            <p class="track-submeta" id="track-updated-at"></p>
+          </div>
+          <span class="status-badge status-nuevo" id="track-status-badge">Recibido</span>
+        </div>
+
+        <div class="alert-info" id="track-pending-banner" hidden>
+          Recibimos tu pedido y está pendiente de confirmación por Doña Irma. Si deseas agilizarlo, escríbenos por WhatsApp.
+        </div>
+
+        <div class="alert-error" id="track-cancelled-banner" hidden>
+          Este pedido fue cancelado. Si tienes dudas escríbenos por WhatsApp.
+        </div>
+
+        <div class="track-stepper" id="track-stepper" aria-label="Avance del pedido">
+          <div class="track-step" data-step="nuevo">
+            <span class="track-step-num">1</span>
+            <strong>Recibido</strong>
+          </div>
+          <div class="track-step" data-step="preparando">
+            <span class="track-step-num">2</span>
+            <strong>En preparación</strong>
+          </div>
+          <div class="track-step" data-step="listo">
+            <span class="track-step-num">3</span>
+            <strong>Listo / En camino</strong>
+          </div>
+          <div class="track-step" data-step="entregado">
+            <span class="track-step-num">4</span>
+            <strong>Entregado</strong>
+          </div>
+        </div>
+
+        <div class="track-details-grid">
+          <div class="track-detail-box">
+            <span>Para cuándo</span>
+            <strong id="track-scheduled">Hoy</strong>
+          </div>
+          <div class="track-detail-box">
+            <span>Modalidad de entrega</span>
+            <strong id="track-delivery-mode">Recojo</strong>
+            <a class="track-map-link" id="track-map-link"
+              href="https://www.google.com/maps/search/?api=1&query=Av.+Hoyos+Rubio+Jr.+San+Roque+MegaPlaza+Cajamarca+Peru"
+              target="_blank" rel="noopener noreferrer" hidden>
+              Ver punto de recojo en Google Maps ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="track-items-box">
+          <ul class="track-items-list" id="track-items-list"></ul>
+          <div class="track-totals">
+            <div class="track-total-line">
+              <span>Subtotal productos (<span id="track-total-units">0</span> und.)</span>
+              <strong id="track-subtotal">S/ 0.00</strong>
+            </div>
+            <div class="track-total-line" id="track-delivery-row">
+              <span>Costo de delivery</span>
+              <strong id="track-delivery-fee">S/ 0.00</strong>
+            </div>
+            <div class="track-total-line track-total-grand">
+              <span>Total</span>
+              <strong id="track-total">S/ 0.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="track-actions-row">
+          <button type="button" class="btn btn-forest" id="track-refresh-btn">Actualizar estado</button>
+          <a class="btn btn-terracotta" id="track-wa-btn" href="https://wa.me/51947478186" target="_blank" rel="noopener noreferrer">
+            Consultar por WhatsApp ↗
+          </a>
+          <button type="button" class="btn btn-outline-card" id="track-copy-btn">Copiar enlace</button>
+        </div>
+        <p class="track-refresh-note">
+          El estado se actualiza automáticamente al volver a abrir esta pestaña o al tocar «Actualizar estado».
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container app-footer-inner">
+      <span>Doña Irma · Tamales y humitas en Cajamarca</span>
+      <a href="/">Volver a la página principal</a>
+    </div>
+  </footer>
+</body>
+
+</html>

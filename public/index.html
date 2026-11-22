@@ -75,7 +75,7 @@
   <link rel="stylesheet" href="css/components.css" />
 
   <!-- Script de interacción y enlaces -->
-  <script src="js/main.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 
 <body>
@@ -109,6 +109,7 @@
           <a href="#productos">Productos</a>
           <a href="#eventos">Para eventos</a>
           <a href="#entregas">Entregas y recojo</a>
+          <a href="/seguimiento">Seguimiento</a>
         </nav>
 
         <a class="btn btn-terracotta btn-header" data-wa-intent="general"
@@ -138,6 +139,7 @@
         <a href="#armar-pedido">Armar pedido rápido <span>→</span></a>
         <a href="#eventos">Para eventos <span>→</span></a>
         <a href="#entregas">Entregas y recojo <span>→</span></a>
+        <a href="/seguimiento">Seguir mi pedido <span>→</span></a>
       </div>
       <div class="mobile-nav-ctas">
         <a class="btn btn-terracotta" data-wa-intent="general" data-wa-target="principal"
@@ -185,7 +187,7 @@
           <div class="hero-price-row" aria-label="Referencia de precios">
             <div class="price-highlight">
               <span>Desde</span>
-              <strong>S/ 1.50</strong>
+              <strong id="hero-min-price">S/ 1.50</strong>
             </div>
             <div class="price-divider" aria-hidden="true"></div>
             <p class="price-note">
@@ -201,7 +203,7 @@
                 <img src="assets/images/hero-referencia.jpg"
                   alt="Mesa tradicional en Cajamarca con tamales y humitas servidos en platos de cerámica" width="640"
                   height="650" fetchpriority="high" decoding="async" />
-                <span class="photo-badge-dark">Imagen ilustrativa · Fotos reales pendientes</span>
+                <span class="photo-badge-dark">Foto referencial · Cajamarca</span>
               </div>
             </div>
 
@@ -276,7 +278,7 @@
           <article class="product-card-horizontal reveal">
             <div class="product-photo">
               <img src="assets/images/tamales-referencia.jpg"
-                alt="Tamales envueltos en panca de choclo servidos en plato" width="480" height="420" loading="lazy"
+                alt="Tamales servidos en plato" width="480" height="420" loading="lazy"
                 decoding="async" />
             </div>
             <div class="product-info">
@@ -287,13 +289,18 @@
               </p>
               <div class="product-chips" aria-label="Opciones de tamales">
                 <span class="product-chip">Distintos tamaños</span>
-                <span class="product-chip">Unidad o cantidad</span>
+                <span class="product-chip" id="chip-tamales-price">Desde S/ 2.50</span>
               </div>
-              <a class="text-action-link" data-wa-intent="tamales"
-                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20tamales%20para%20hoy."
-                target="_blank" rel="noopener noreferrer">
-                Pedir tamales <span>↗</span>
-              </a>
+              <div class="product-actions-row">
+                <a class="text-action-link" data-wa-intent="tamales"
+                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20tamales%20para%20hoy."
+                  target="_blank" rel="noopener noreferrer">
+                  Pedir tamales <span>↗</span>
+                </a>
+                <a class="product-prefill-link" href="#armar-pedido" data-prefill-product="tamales">
+                  Armar detalle ↓
+                </a>
+              </div>
             </div>
           </article>
 
@@ -311,23 +318,49 @@
               </p>
               <div class="product-chips" aria-label="Opciones de humitas">
                 <span class="product-chip">Para compartir</span>
-                <span class="product-chip">Desde S/ 1.50</span>
+                <span class="product-chip" id="chip-humitas-price">Desde S/ 1.50</span>
               </div>
-              <a class="text-action-link" data-wa-intent="humitas"
-                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20humitas%20para%20hoy."
-                target="_blank" rel="noopener noreferrer">
-                Pedir humitas <span>↗</span>
-              </a>
+              <div class="product-actions-row">
+                <a class="text-action-link" data-wa-intent="humitas"
+                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20humitas%20para%20hoy."
+                  target="_blank" rel="noopener noreferrer">
+                  Pedir humitas <span>↗</span>
+                </a>
+                <a class="product-prefill-link" href="#armar-pedido" data-prefill-product="humitas">
+                  Armar detalle ↓
+                </a>
+              </div>
             </div>
           </article>
         </div>
 
         <p class="products-footnote">
-          * Las fotografías son ilustrativas. Las reemplazaremos por fotos reales de Doña Irma antes de publicar.
+          * Fotos referenciales de nuestros tamales y humitas.
         </p>
 
-        <!-- Asistente Rápido de Pedido por WhatsApp -->
-        <div class="quick-order-box reveal" id="armar-pedido" aria-label="Armador rápido de mensaje para WhatsApp">
+        <div class="products-showcase-grid reveal" aria-label="Presentaciones servidas">
+          <figure class="product-showcase-card">
+            <img src="assets/images/tamal-servido.jpg"
+              alt="Tamal caliente servido en plato de cerámica" width="640" height="360"
+              loading="lazy" decoding="async" />
+            <figcaption>
+              <strong>Tamales</strong>
+              <span>Recién hechos, jugosos y listos para el desayuno o lonche.</span>
+            </figcaption>
+          </figure>
+          <figure class="product-showcase-card">
+            <img src="assets/images/humita-servida.jpg"
+              alt="Humita caliente servida en plato artesanal" width="640" height="360"
+              loading="lazy" decoding="async" />
+            <figcaption>
+              <strong>Humitas</strong>
+              <span>Suaves, dulces o saladas con queso cajamarquino.</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Asistente Dinámico de Pedido por WhatsApp -->
+        <div class="quick-order-box reveal" id="armar-pedido" aria-label="Armador rápido de pedido para WhatsApp">
           <div class="quick-order-header">
             <div class="quick-order-title-group">
               <div class="quick-order-badge" aria-hidden="true">
@@ -338,51 +371,168 @@
                 </svg>
               </div>
               <div>
-                <h3>Arma tu consulta en segundos</h3>
-                <p>Elige lo que buscas y te llevaremos a WhatsApp con el mensaje redactado.</p>
+                <h3>Arma tu pedido y calcula el total</h3>
+                <p>Elige cuántas unidades quieres de cada presentación. Sumamos unidades y monto automáticamente para tu mensaje de WhatsApp.</p>
               </div>
             </div>
             <span class="quick-order-route-indicator" id="qo-route-indicator">Canal oficial: 947 478 186</span>
           </div>
 
-          <div class="quick-order-controls">
-            <div class="order-field">
-              <label for="qo-product">¿Qué te provoca?</label>
-              <select id="qo-product" class="order-select">
-                <option value="tamales y humitas">Tamales y humitas</option>
-                <option value="tamales">Solo tamales</option>
-                <option value="humitas">Solo humitas</option>
-              </select>
+          <div class="qo-last-order-banner" id="qo-last-order-banner" hidden>
+            <span>¿Ya hiciste un pedido en este navegador?</span>
+            <a id="qo-last-order-link" href="/seguimiento">Ver mi último pedido</a>
+          </div>
+
+          <div class="qo-builder-grid">
+            <div class="qo-step">
+              <div class="qo-step-head">
+                <span class="qo-label">1. Elige tus presentaciones y cantidades</span>
+                <span class="qo-catalog-note">Precios actualizados · Suma automática</span>
+              </div>
+
+              <div class="qo-catalog-grid" id="qo-catalog-list" aria-label="Lista de presentaciones disponibles"></div>
+
+              <div class="qo-catalog-tools">
+                <button type="button" class="qo-tool-btn" id="qo-preset-event">Armar combo evento (40 und.)</button>
+                <button type="button" class="qo-tool-btn qo-tool-btn-ghost" id="qo-clear-all">Limpiar cantidades</button>
+              </div>
             </div>
 
-            <div class="order-field">
-              <label for="qo-type">Tipo de pedido</label>
-              <select id="qo-type" class="order-select">
-                <option value="para hoy / compartir en casa">Para hoy / compartir en casa</option>
-                <option value="pedido familiar (10 a 35 und.)">Pedido familiar (10 a 35 und.)</option>
-                <option value="encargo para evento">Encargo para reunión / evento (40+ und.)</option>
-              </select>
+            <div class="qo-summary-bar" id="qo-summary-bar">
+              <div class="qo-summary-copy">
+                <span class="qo-summary-label">Tu pedido</span>
+                <p class="qo-summary-breakdown" id="qo-summary-breakdown" aria-live="polite">
+                  Aún no agregaste unidades. Usa los botones + arriba.
+                </p>
+              </div>
+              <div class="qo-summary-metrics">
+                <div class="qo-metric">
+                  <span>Total unidades</span>
+                  <strong id="qo-total-units">0</strong>
+                </div>
+                <div class="qo-metric qo-metric-price">
+                  <span>Subtotal aprox.</span>
+                  <strong id="qo-total-price">S/ 0.00</strong>
+                </div>
+              </div>
             </div>
 
-            <div class="order-field">
-              <label for="qo-delivery">Entrega</label>
-              <select id="qo-delivery" class="order-select">
-                <option value="Recojo en punto de venta (frente a MegaPlaza)">Recojo (frente a MegaPlaza)</option>
-                <option value="Delivery para ... (indicar dirección)">Consultar delivery</option>
-              </select>
-            </div>
+            <p class="qo-event-notice" id="qo-event-hint" hidden>
+              Pedido de 40+ unidades: se coordina como encargo para evento (2–3 días de anticipación y 50% de adelanto).
+            </p>
+            <p class="qo-payment-note" id="qo-payment-info" hidden></p>
 
-            <a id="qo-submit" class="btn btn-terracotta"
-              href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20pedir%20tamales%20y%20humitas."
-              target="_blank" rel="noopener noreferrer">
-              Enviar por WhatsApp ↗
-            </a>
+            <div class="qo-step">
+              <div class="qo-step-head">
+                <span class="qo-label">2. Tus datos, fecha y entrega</span>
+                <button type="button" class="qo-clear-profile-btn" id="qo-clear-profile" hidden>Usar otros datos</button>
+              </div>
+
+              <div class="qo-form-grid">
+                <div class="qo-field">
+                  <label for="qo-customer-name">Tu nombre *</label>
+                  <input type="text" id="qo-customer-name" class="qo-text-input" maxlength="60" autocomplete="name"
+                    placeholder="Ej. Ana Torres" />
+                </div>
+                <div class="qo-field">
+                  <label for="qo-customer-phone">Tu WhatsApp / celular *</label>
+                  <input type="tel" id="qo-customer-phone" class="qo-text-input" maxlength="20" autocomplete="tel"
+                    placeholder="Ej. 947 000 000" />
+                </div>
+              </div>
+
+              <div class="qo-step-split">
+                <div class="qo-step">
+                  <span class="qo-label">3. ¿Para cuándo?</span>
+                  <div class="qo-pills" role="group" aria-label="Cuándo deseas tu pedido">
+                    <button type="button" class="qo-pill is-active" data-qo-when="Hoy" aria-pressed="true">Hoy</button>
+                    <button type="button" class="qo-pill" data-qo-when="Mañana" aria-pressed="false">Mañana</button>
+                    <button type="button" class="qo-pill" data-qo-when="Pasado mañana" aria-pressed="false">Pasado mañana</button>
+                    <button type="button" class="qo-pill" data-qo-when="Otra fecha" aria-pressed="false">Otra fecha</button>
+                  </div>
+                  <div class="qo-conditional-field" id="qo-date-wrap" hidden>
+                    <label for="qo-date-picker">Fecha y referencia aproximada (opcional)</label>
+                    <div class="qo-date-split">
+                      <input type="date" id="qo-date-picker" class="qo-text-input" aria-label="Elegir fecha" />
+                      <input type="text" id="qo-date" class="qo-text-input" maxlength="80"
+                        placeholder="Ej. Por la mañana" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="qo-step">
+                  <span class="qo-label">4. Entrega</span>
+                  <div class="qo-pills" role="group" aria-label="Modalidad de entrega">
+                    <button type="button" class="qo-pill is-active" data-qo-delivery="recojo" aria-pressed="true">
+                      Recojo (frente a MegaPlaza)
+                    </button>
+                    <button type="button" class="qo-pill" data-qo-delivery="delivery" aria-pressed="false">
+                      Delivery en Cajamarca
+                    </button>
+                  </div>
+                  <div class="qo-conditional-field" id="qo-address-wrap" hidden>
+                    <div id="qo-zone-wrap" hidden style="margin-bottom: 0.65rem;">
+                      <label for="qo-delivery-zone">Zona de delivery</label>
+                      <select id="qo-delivery-zone" class="qo-text-input"></select>
+                    </div>
+                    <label for="qo-address">Dirección o referencia *</label>
+                    <input type="text" id="qo-address" class="qo-text-input" maxlength="140"
+                      placeholder="Ej. Jr. El Comercio 420 / Baños del Inca" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="qo-field">
+                <label for="qo-notes">Nota o indicación adicional (opcional)</label>
+                <input type="text" id="qo-notes" class="qo-text-input" maxlength="140"
+                  placeholder="Ej. Sin ají, entregar a las 9:00 am..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="qo-preview-card">
+            <div class="qo-preview-meta">
+              <span>Vista previa del mensaje</span>
+              <span class="qo-preview-hint">Al confirmar se guarda tu código de seguimiento y abre WhatsApp</span>
+            </div>
+            <pre class="qo-preview-text" id="qo-preview" aria-live="polite"></pre>
+            <p class="qo-form-error" id="qo-form-error" role="alert" hidden></p>
+            <div class="qo-actions-row">
+              <button type="button" id="qo-submit" class="btn btn-terracotta">
+                Confirmar pedido y abrir WhatsApp ↗
+              </button>
+              <button type="button" id="qo-copy" class="btn btn-outline-card">
+                Copiar mensaje
+              </button>
+            </div>
+          </div>
+
+          <div class="qo-confirmed-card" id="qo-confirmed-card" hidden aria-live="polite">
+            <div class="qo-confirmed-head">
+              <div>
+                <span class="qo-confirmed-kicker">Pedido registrado</span>
+                <h4>Código <strong id="qo-confirmed-code">DI-1001</strong></h4>
+              </div>
+              <a class="btn btn-forest" id="qo-confirmed-track" href="/seguimiento">Ver seguimiento →</a>
+            </div>
+            <p class="qo-confirmed-summary" id="qo-confirmed-summary"></p>
+            <div class="qo-actions-row">
+              <a class="btn btn-terracotta" id="qo-confirmed-wa" href="#" target="_blank" rel="noopener noreferrer">
+                Abrir WhatsApp con mi pedido ↗
+              </a>
+              <button type="button" class="btn btn-outline-card" id="qo-confirmed-copy-link">
+                Copiar enlace de seguimiento
+              </button>
+              <button type="button" class="btn btn-outline-card" id="qo-confirmed-new">
+                Hacer otro pedido
+              </button>
+            </div>
           </div>
 
           <div class="quick-order-footer">
             <span>¿No te responden de inmediato o prefieres comunicarte por nuestra otra línea?</span>
             <a id="qo-alt-submit" class="quick-order-alt-link"
-              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20pedir%20tamales%20y%20humitas."
+              href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20saber%20si%20tiene%20tamales%20y%20humitas%20disponibles%20para%20hoy."
               target="_blank" rel="noopener noreferrer">
               Enviar a línea alternativa (981 194 366) ↗
             </a>
@@ -492,7 +642,7 @@
                 indiques.
               </p>
               <a class="text-action-link" data-wa-intent="delivery"
-                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20y%20consultar%20el%20costo%20de%20delivery%20para%20...%20(indicar%20direcci%C3%B3n%20o%20referencia)"
+                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20con%20delivery%20en%20Cajamarca%20y%20consultar%20el%20costo%20de%20env%C3%ADo."
                 target="_blank" rel="noopener noreferrer">
                 Consultar delivery <span>↗</span>
               </a>
@@ -528,6 +678,42 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Preguntas frecuentes rápidas -->
+      <div class="container faq-block reveal" aria-label="Preguntas frecuentes">
+        <h3 class="faq-heading">Dudas frecuentes</h3>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Cómo confirmo si hay disponible hoy antes de ir?</summary>
+            <p>
+              Como la preparación es por tandas y los horarios pueden variar, escríbenos por WhatsApp antes de acercarte
+              al punto de venta frente a MegaPlaza para confirmarte stock y tamaño disponible.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Con cuánto tiempo debo reservar si es para una reunión o evento?</summary>
+            <p>
+              Para encargos desde 40 unidades te recomendamos escribir con 2 a 3 días de anticipación. La reserva se
+              confirma con el 50% de adelanto.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuánto cuesta el delivery en Cajamarca?</summary>
+            <p>
+              El envío se calcula aparte según la zona o dirección exacta que nos indiques en WhatsApp antes de
+              confirmar tu pedido.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Puedo compartir esta página con otra persona?</summary>
+            <p>
+              Sí, puedes enviarla directo por WhatsApp para que vea las opciones, el punto de recojo y arme su consulta
+              al instante.
+              <button type="button" class="inline-share-link" data-share-page>Compartir o copiar enlace ↗</button>
+            </p>
+          </details>
         </div>
       </div>
     </section>
@@ -571,6 +757,9 @@
             target="_blank" rel="noopener noreferrer">
             Línea alternativa: 981 194 366 ↗
           </a>
+          <button type="button" class="btn btn-outline-forest" data-share-page>
+            Compartir página
+          </button>
         </div>
       </div>
     </section>
@@ -595,6 +784,7 @@
           <a href="#productos">Productos</a>
           <a href="#eventos">Encargos</a>
           <a href="#entregas">Recojo y delivery</a>
+          <a href="/seguimiento">Seguimiento</a>
           <a data-wa-intent="general" data-wa-target="principal" href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener noreferrer">WhatsApp 947 478 186</a>
           <a data-wa-intent="general" data-wa-target="alternativo" href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener noreferrer">Línea alt. 981 194 366</a>
         </nav>
@@ -602,7 +792,7 @@
 
       <div class="footer-bottom">
         <span>© <span id="current-year">2026</span> Doña Irma · Cajamarca, Perú.</span>
-        <span>Atención directa por WhatsApp · Línea principal: 947 478 186 · Alternativa: 981 194 366</span>
+        <span>Atención directa por WhatsApp</span>
       </div>
     </div>
   </footer>
@@ -615,12 +805,10 @@
       <a class="btn btn-terracotta" data-wa-intent="general" data-wa-target="principal"
         href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20saber%20si%20tiene%20tamales%20y%20humitas%20disponibles%20para%20hoy."
         target="_blank" rel="noopener noreferrer">
-        WhatsApp · 947 478 186
+        Pedir por WhatsApp
       </a>
-      <a class="btn btn-outline-card" data-wa-intent="general" data-wa-target="alternativo"
-        href="https://wa.me/51981194366?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20saber%20si%20tiene%20tamales%20y%20humitas%20disponibles%20para%20hoy."
-        target="_blank" rel="noopener noreferrer">
-        Línea 2 · 981 194 366
+      <a class="btn btn-outline-card" href="#armar-pedido">
+        Armar pedido
       </a>
     </div>
   </div>

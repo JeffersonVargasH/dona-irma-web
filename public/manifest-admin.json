@@ -1,0 +1,22 @@
+{
+  "name": "Pedidos Doña Irma",
+  "short_name": "Doña Irma",
+  "description": "Panel privado de gestión de pedidos y catálogo para Doña Irma.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#fbf9f4",
+  "theme_color": "#263529",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

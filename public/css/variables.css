@@ -55,3 +55,34 @@
   --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-smooth: 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Paletas curadas por negocio (controladas por tenant.themePreset) */
+:root[data-theme="cacao"] {
+  --forest: #3B2314;
+  --forest-card: #4B2E1C;
+  --terracotta: #B4531E;
+  --terracotta-hover: #8F3E12;
+  --terracotta-soft: #F7E8DE;
+  --gold: #E0A44B;
+  --gold-deep: #B97E24;
+}
+
+:root[data-theme="oliva"] {
+  --forest: #1F3A32;
+  --forest-card: #2A4B41;
+  --terracotta: #A96B1E;
+  --terracotta-hover: #875212;
+  --terracotta-soft: #F4EBDC;
+  --gold: #D8B458;
+  --gold-deep: #AC872B;
+}
+
+:root[data-theme="marino"] {
+  --forest: #1D3557;
+  --forest-card: #27446E;
+  --terracotta: #C24929;
+  --terracotta-hover: #9C361B;
+  --terracotta-soft: #F7E5DF;
+  --gold: #E9B949;
+  --gold-deep: #BD8E23;
+}

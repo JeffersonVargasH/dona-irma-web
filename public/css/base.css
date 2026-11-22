@@ -242,8 +242,8 @@ ol {
 
 @keyframes fadeRise {
   from {
-    opacity: 0.01;
-    transform: translateY(14px);
+    opacity: 0.92;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
