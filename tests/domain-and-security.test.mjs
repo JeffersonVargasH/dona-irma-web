@@ -150,12 +150,23 @@ test('filterOrders filtra urgentes, eventos, sin-delivery y texto', () => {
       deliveryFeeCents: 0,
       status: 'nuevo',
       scheduledFor: '2026-11-24',
-      totalUnits: 45
+      totalUnits: 18
+    },
+    {
+      orderCode: 'DI-1003',
+      customerName: 'Rosa Paredes',
+      customerPhone: '944555666',
+      deliveryMode: 'recojo',
+      deliveryAddress: '',
+      deliveryFeeCents: 0,
+      status: 'nuevo',
+      scheduledFor: 'Mañana',
+      totalUnits: 24
     }
   ];
 
   assert.deepEqual(filterOrders(orders, { filter: 'urgentes', now: FIXED_NOW }).map((o) => o.orderCode), ['DI-1001']);
-  assert.deepEqual(filterOrders(orders, { filter: 'eventos', now: FIXED_NOW }).map((o) => o.orderCode), ['DI-1002']);
+  assert.deepEqual(filterOrders(orders, { filter: 'eventos', now: FIXED_NOW }).map((o) => o.orderCode), ['DI-1002', 'DI-1003']);
   assert.deepEqual(filterOrders(orders, { filter: 'sin-delivery', now: FIXED_NOW }).map((o) => o.orderCode), ['DI-1001']);
   assert.deepEqual(filterOrders(orders, { query: 'vega', now: FIXED_NOW }).map((o) => o.orderCode), ['DI-1002']);
 });

@@ -1,0 +1,116 @@
+/* ==========================================================================
+   TOQUE NAVIDEÑO SUTIL — DOÑA IRMA (CAJAMARCA)
+   Para desactivar en enero:
+   1) Quita la clase "is-holiday-season" del <body> en public/index.html
+   2) Opcionalmente elimina este <link> de public/index.html
+   ========================================================================== */
+
+body.is-holiday-season {
+  --holiday-pine: #1E3A2B;
+  --holiday-berry: #7E2A22;
+  --holiday-gold-soft: rgba(223, 180, 86, 0.28);
+}
+
+/* Topbar con sutil filete dorado festivo */
+body.is-holiday-season .topbar {
+  background-color: var(--holiday-pine);
+  border-bottom: 1px solid rgba(223, 180, 86, 0.35);
+}
+
+/* Franja discreta de campaña navideña */
+.holiday-banner {
+  background: linear-gradient(90deg, #FBF6EA 0%, #F4E9D2 50%, #FBF6EA 100%);
+  border-bottom: 1px solid rgba(196, 148, 51, 0.32);
+  color: var(--ink);
+  font-size: 0.8rem;
+  padding: 8px 0;
+}
+
+.holiday-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.holiday-banner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--holiday-pine);
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.holiday-banner-badge svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.holiday-banner-text {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.holiday-banner-link {
+  font-weight: 700;
+  color: var(--holiday-berry);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.holiday-banner-link:hover {
+  color: var(--terracotta-hover);
+}
+
+/* Microdetalle dorado en el arco y sello del Hero */
+body.is-holiday-season .hero-arch-frame {
+  box-shadow: 0 0 0 1px rgba(196, 148, 51, 0.35), var(--shadow-lg);
+}
+
+body.is-holiday-season .hero-gold-stamp {
+  box-shadow: 0 0 0 4px rgba(223, 180, 86, 0.22), 0 12px 28px rgba(34, 30, 27, 0.18);
+}
+
+/* Nota festiva discreta en la sección de eventos */
+.holiday-event-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1rem;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(223, 180, 86, 0.14);
+  border: 1px solid rgba(223, 180, 86, 0.35);
+  color: var(--gold);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .holiday-banner {
+    padding: 7px 0;
+    font-size: 0.76rem;
+  }
+
+  .holiday-banner-inner {
+    gap: 4px 8px;
+  }
+
+  .holiday-banner-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 2px 4px;
+  }
+}

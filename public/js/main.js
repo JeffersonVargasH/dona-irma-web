@@ -341,17 +341,17 @@ function initWhatsAppLinks() {
       if (totals.totalUnits === 0) {
         lines.push('Hola Doña Irma, quisiera consultar disponibilidad de tamales y humitas.');
       } else {
-        const isEvent = totals.totalUnits >= 40;
+        const isEvent = state.when === 'Otra fecha' || totals.totalUnits >= 20;
         if (extra && extra.orderCode) {
           lines.push(
             isEvent
-              ? 'Hola Doña Irma, registré mi encargo para evento (' + extra.orderCode + '):'
+              ? 'Hola Doña Irma, registré mi encargo para reunión/evento (' + extra.orderCode + '):'
               : 'Hola Doña Irma, registré mi pedido (' + extra.orderCode + '):'
           );
         } else {
           lines.push(
             isEvent
-              ? 'Hola Doña Irma, quisiera cotizar un encargo para evento:'
+              ? 'Hola Doña Irma, quisiera coordinar un encargo para reunión o evento:'
               : 'Hola Doña Irma, quisiera hacer el siguiente pedido:'
           );
         }
@@ -578,9 +578,9 @@ function initWhatsAppLinks() {
       syncButtonGroup(whenButtons, 'data-qo-when', state.when);
       syncButtonGroup(deliveryButtons, 'data-qo-delivery', state.delivery);
 
-      const isEvent = totals.totalUnits >= 40;
-      if (eventHint) eventHint.hidden = !isEvent;
-      if (dateWrap) dateWrap.hidden = state.when !== 'Otra fecha' && !isEvent;
+      const isScheduledOrGroup = totals.totalUnits >= 20 || (totals.totalUnits > 0 && state.when === 'Otra fecha');
+      if (eventHint) eventHint.hidden = !isScheduledOrGroup;
+      if (dateWrap) dateWrap.hidden = state.when !== 'Otra fecha' && totals.totalUnits < 20;
       if (addressWrap) addressWrap.hidden = state.delivery !== 'delivery';
 
       if (!isSubmitting) {
@@ -839,10 +839,10 @@ function initWhatsAppLinks() {
         const firstTamal = activeCatalog.find(function (item) { return item.category === 'tamal'; });
         const firstHumita = activeCatalog.find(function (item) { return item.category === 'humita'; });
         if (firstTamal && firstHumita) {
-          quantities[firstTamal.id] = 20;
-          quantities[firstHumita.id] = 20;
+          quantities[firstTamal.id] = 10;
+          quantities[firstHumita.id] = 10;
         } else if (activeCatalog[0]) {
-          quantities[activeCatalog[0].id] = 40;
+          quantities[activeCatalog[0].id] = 20;
         }
         if (state.when === 'Hoy') {
           state.when = 'Otra fecha';

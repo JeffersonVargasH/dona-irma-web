@@ -25,6 +25,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -67,6 +68,12 @@ button {
 a,
 button {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Ocultar bloques festivos si se quita la clase is-holiday-season del body */
+body:not(.is-holiday-season) .holiday-only {
+  display: none !important;
 }
 
 ul,
@@ -177,6 +184,11 @@ ol {
 .btn-terracotta:hover {
   background-color: var(--terracotta-hover);
   transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(158, 56, 33, 0.28);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .btn-outline-card {

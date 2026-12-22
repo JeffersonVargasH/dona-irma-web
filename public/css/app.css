@@ -93,8 +93,8 @@
 }
 
 .btn-sm {
-  min-height: 36px;
-  padding: 7px 13px;
+  min-height: 38px;
+  padding: 7px 14px;
   font-size: 0.8rem;
 }
 
@@ -114,7 +114,7 @@
 
 .form-input,
 .form-select {
-  height: 42px;
+  height: 44px;
   padding: 0 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
@@ -122,13 +122,14 @@
   font-size: 0.88rem;
   color: var(--ink);
   width: 100%;
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .form-input:focus,
 .form-select:focus {
   outline: none;
   border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(158, 56, 33, 0.12);
 }
 
 .alert-error {
@@ -255,6 +256,11 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--terracotta);
+  overflow-wrap: anywhere;
+}
+
+.track-item-row span {
+  overflow-wrap: anywhere;
 }
 
 .track-copy-code-btn {
@@ -1327,6 +1333,100 @@
 }
 
 @media (max-width: 680px) {
+  .app-header-inner {
+    gap: 10px;
+  }
+
+  .app-brand img {
+    height: 36px;
+  }
+
+  .app-brand-tag {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+  }
+
+  .app-header-actions {
+    margin-left: auto;
+  }
+
+  .btn-sm,
+  .track-copy-code-btn,
+  .track-map-link,
+  .admin-filter-chip,
+  .admin-density-btn,
+  .admin-mobile-tab,
+  .admin-clear-filters-btn,
+  .order-collapse-btn,
+  .order-compact-actions .btn,
+  .order-fee-form .btn,
+  .order-fee-input,
+  .order-actions-secondary .btn,
+  .order-actions-secondary .form-select,
+  .pending-order-actions .btn,
+  .business-qr-actions .btn,
+  .catalog-admin-card .btn,
+  .modal-close {
+    min-height: 44px;
+  }
+
+  .order-actions-secondary .form-select {
+    height: 44px;
+  }
+
+  .form-input,
+  .form-select,
+  .order-fee-input {
+    font-size: 16px;
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .track-copy-code-btn {
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .track-map-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 0;
+  }
+
+  .admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-view-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .admin-view-tab {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .admin-toolbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-toolbar-actions .btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
   .track-search-form {
     grid-template-columns: 1fr;
   }
@@ -1363,10 +1463,21 @@
 
   .track-actions-row .btn {
     width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 
   .canceled-grid {
     grid-template-columns: 1fr;
+  }
+
+  .modal-backdrop {
+    align-items: start;
+    padding: 0.75rem;
+  }
+
+  .modal-card {
+    padding: 1.05rem;
   }
 }
 
@@ -1631,6 +1742,6 @@
   }
 
   .business-dynamic-row {
-    grid-template-columns: 1fr 90px auto;
+    grid-template-columns: minmax(0, 1fr) 88px auto;
   }
 }

@@ -13,6 +13,7 @@ import {
   classifyOrderPriority,
   computeProductionSummary,
   filterOrders,
+  isEventOrder,
   sortOrdersByPriority
 } from './shared/order-priority.js';
 import { buildQrSvgString, generateQrMatrix } from './shared/qr-svg.js';
@@ -333,21 +334,21 @@ function renderSummaryHeader() {
 }
 
 function buildPriorityBadges(order, priority) {
-  const isEventOrder = (order.totalUnits || 0) >= 40;
+  const eventFlag = isEventOrder(order);
   const needsDeliveryFee = order.deliveryMode === 'delivery' &&
     (order.deliveryFeeCents || 0) === 0 &&
     order.status !== 'entregado' &&
     order.status !== 'cancelado';
 
-  if (!isEventOrder && !needsDeliveryFee) return null;
+  if (!eventFlag && !needsDeliveryFee) return null;
 
   const badgesRow = document.createElement('div');
   badgesRow.className = 'order-badges-row';
 
-  if (isEventOrder) {
+  if (eventFlag) {
     const evBadge = document.createElement('span');
     evBadge.className = 'order-flag order-flag-event';
-    evBadge.textContent = 'EVENTO · 40+ und.';
+    evBadge.textContent = 'ENCARGO · ' + (order.totalUnits || 0) + ' und.';
     badgesRow.appendChild(evBadge);
   }
   if (needsDeliveryFee) {

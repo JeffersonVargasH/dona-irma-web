@@ -129,6 +129,14 @@ export function computeProductionSummary(orders, now = new Date()) {
   };
 }
 
+export function isEventOrder(order, now = new Date()) {
+  if (!order) return false;
+  if ((order.totalUnits || 0) >= 20) return true;
+  if (classifyOrderPriority(order, now).level === 'planned') return true;
+  const text = normalizeScheduleText((order.notes || '') + ' ' + (order.scheduledFor || ''));
+  return /\b(evento|encargo|reunion)\b/.test(text);
+}
+
 export function filterOrders(orders, { filter = 'todos', query = '', now = new Date() } = {}) {
   const cleanQuery = String(query || '').trim().toLowerCase();
 
@@ -140,7 +148,7 @@ export function filterOrders(orders, { filter = 'todos', query = '', now = new D
     } else if (filter === 'recojo') {
       if (order.deliveryMode !== 'recojo') return false;
     } else if (filter === 'eventos') {
-      if ((order.totalUnits || 0) < 40) return false;
+      if (!isEventOrder(order, now)) return false;
     } else if (filter === 'sin-delivery') {
       const missingFee = order.deliveryMode === 'delivery' &&
         (order.deliveryFeeCents || 0) === 0 &&

@@ -73,24 +73,39 @@
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <!-- Estilo estacional de Navidad y Año Nuevo (quitar "is-holiday-season" del body en enero para desactivar) -->
+  <link rel="stylesheet" href="css/seasonal-navidad.css" />
 
   <!-- Script de interacción y enlaces -->
   <script type="module" src="js/main.js"></script>
 </head>
 
-<body>
+<body class="is-holiday-season">
   <!-- Textura sutil de papel cálido -->
   <div class="paper-grain" aria-hidden="true"></div>
 
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
   <!-- =====================================================================
-         0. BARRA SUPERIOR VERDE BOSQUE
+         0. BARRA SUPERIOR VERDE BOSQUE + AVISO NAVIDEÑO SUTIL
          ===================================================================== -->
   <div class="topbar">
     <div class="container topbar-inner">
       <span>Cajamarca, Perú · Pedidos y consultas por WhatsApp</span>
       <span>WhatsApp Principal: 947 478 186 · Línea alternativa: 981 194 366</span>
+    </div>
+  </div>
+
+  <div class="holiday-banner holiday-only" aria-label="Campaña de Navidad y Año Nuevo">
+    <div class="container holiday-banner-inner">
+      <span class="holiday-banner-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        Fiestas en Cajamarca
+      </span>
+      <span class="holiday-banner-text">Separa con tiempo tus tamales y humitas para Navidad y Año Nuevo.</span>
+      <a class="holiday-banner-link" href="#armar-pedido">Reservar encargo →</a>
     </div>
   </div>
 
@@ -122,6 +137,8 @@
           </svg>
           Pedir por WhatsApp
         </a>
+
+        <a class="mobile-track-link" href="/seguimiento">Seguimiento</a>
 
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu"
           aria-label="Abrir menú de navegación">
@@ -393,7 +410,7 @@
               <div class="qo-catalog-grid" id="qo-catalog-list" aria-label="Lista de presentaciones disponibles"></div>
 
               <div class="qo-catalog-tools">
-                <button type="button" class="qo-tool-btn" id="qo-preset-event">Armar combo evento (40 und.)</button>
+                <button type="button" class="qo-tool-btn" id="qo-preset-event">Ejemplo para reunión (20 und.)</button>
                 <button type="button" class="qo-tool-btn qo-tool-btn-ghost" id="qo-clear-all">Limpiar cantidades</button>
               </div>
             </div>
@@ -418,7 +435,7 @@
             </div>
 
             <p class="qo-event-notice" id="qo-event-hint" hidden>
-              Pedido de 40+ unidades: se coordina como encargo para evento (2–3 días de anticipación y 50% de adelanto).
+              Encargo programado: puedes pedir distintas cantidades (incluyendo menos de 40 und.) previa coordinación, con 2–3 días de anticipación y 50% de adelanto.
             </p>
             <p class="qo-payment-note" id="qo-payment-info" hidden></p>
 
@@ -555,6 +572,9 @@
             Cuéntanos cuántos tamales o humitas necesitas y para cuándo. Coordinamos los detalles de tu encargo por
             WhatsApp.
           </p>
+          <p class="holiday-event-pill holiday-only">
+            ✦ Especial Fiestas: reserva con anticipación para Nochebuena y Año Nuevo
+          </p>
           <a class="btn btn-terracotta" data-wa-intent="eventos" data-wa-target="principal"
             href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
             target="_blank" rel="noopener noreferrer">
@@ -573,10 +593,10 @@
         <!-- 3 Tarjetas con Números Dorados -->
         <div class="events-stats-grid reveal" aria-label="Condiciones para encargos y eventos">
           <div class="event-stat-card">
-            <div class="event-stat-number">40</div>
+            <div class="event-stat-number event-stat-number-text">A medida</div>
             <div>
-              <div class="event-stat-title">unidades como mínimo</div>
-              <div class="event-stat-sub">Para pedidos por encargo</div>
+              <div class="event-stat-title">cantidad según tu reunión</div>
+              <div class="event-stat-sub">Previa coordinación con Doña Irma</div>
             </div>
           </div>
 
@@ -695,8 +715,9 @@
           <details class="faq-item">
             <summary>¿Con cuánto tiempo debo reservar si es para una reunión o evento?</summary>
             <p>
-              Para encargos desde 40 unidades te recomendamos escribir con 2 a 3 días de anticipación. La reserva se
-              confirma con el 50% de adelanto.
+              Preparamos encargos para reuniones o eventos en distintas cantidades (también menos de 40 unidades), previa
+              coordinación. Te recomendamos escribir con 2 a 3 días de anticipación; la reserva se confirma con el 50%
+              de adelanto.
             </p>
           </details>
           <details class="faq-item">
