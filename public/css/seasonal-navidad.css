@@ -1,36 +1,42 @@
 /* ==========================================================================
-   TOQUE NAVIDEÑO SUTIL — DOÑA IRMA (CAJAMARCA)
+   CAPA NAVIDEÑA EDITORIAL Y 100 % REVERSIBLE — DOÑA IRMA (CAJAMARCA)
    Para desactivar en enero:
-   1) Quita la clase "is-holiday-season" del <body> en public/index.html
-   2) Opcionalmente elimina este <link> de public/index.html
+   Quita la clase "is-holiday-season" del <body> en public/index.html.
+   Todo elemento con .holiday-only desaparece y la web queda lista todo el año.
    ========================================================================== */
 
 body.is-holiday-season {
-  --holiday-pine: #1E3A2B;
-  --holiday-berry: #7E2A22;
-  --holiday-gold-soft: rgba(223, 180, 86, 0.28);
+  --holiday-pine: #1B4332;
+  --holiday-wine: #722F37;
+  --holiday-wine-deep: #582128;
+  --holiday-gold: #E2BA63;
+  --holiday-cream: #FBF7EF;
 }
 
-/* Topbar con sutil filete dorado festivo */
+/* Topbar verde pino festivo con filete dorado */
 body.is-holiday-season .topbar {
   background-color: var(--holiday-pine);
-  border-bottom: 1px solid rgba(223, 180, 86, 0.35);
+  border-bottom: 1px solid rgba(226, 186, 99, 0.42);
 }
 
-/* Franja discreta de campaña navideña */
+/* --------------------------------------------------------------------------
+   1. FRANJA NAVIDEÑA CON CONTRASTE REAL (Vino profundo + texto crema + pill)
+   -------------------------------------------------------------------------- */
 .holiday-banner {
-  background: linear-gradient(90deg, #FBF6EA 0%, #F4E9D2 50%, #FBF6EA 100%);
-  border-bottom: 1px solid rgba(196, 148, 51, 0.32);
-  color: var(--ink);
-  font-size: 0.8rem;
-  padding: 8px 0;
+  background: linear-gradient(135deg, #5B232A 0%, #722F37 52%, #5B232A 100%);
+  border-top: 1px solid rgba(226, 186, 99, 0.42);
+  border-bottom: 1.5px solid rgba(226, 186, 99, 0.62);
+  color: var(--holiday-cream, #FBF7EF);
+  font-size: 0.82rem;
+  padding: 9px 0;
+  position: relative;
 }
 
 .holiday-banner-inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 10px 14px;
   flex-wrap: wrap;
   text-align: center;
 }
@@ -39,78 +45,398 @@ body.is-holiday-season .topbar {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 10px;
+  padding: 3px 11px;
   border-radius: var(--radius-pill);
-  background-color: var(--holiday-pine);
-  color: var(--gold);
-  font-size: 0.68rem;
+  background-color: rgba(27, 67, 50, 0.85);
+  border: 1px solid rgba(226, 186, 99, 0.58);
+  color: #F6DF9F;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .holiday-banner-badge svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
 .holiday-banner-text {
-  color: var(--ink);
-  font-weight: 500;
+  color: #FBF7EF;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .holiday-banner-link {
-  font-weight: 700;
-  color: var(--holiday-berry);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background-color: #F6E6BC;
+  color: #4D1B22;
+  font-size: 0.76rem;
+  font-weight: 800;
   white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .holiday-banner-link:hover {
-  color: var(--terracotta-hover);
+  background-color: #FFFFFF;
+  color: #3D1419;
+  transform: translateY(-1px);
 }
 
-/* Microdetalle dorado en el arco y sello del Hero */
+/* --------------------------------------------------------------------------
+   2. DETALLES BOTÁNICOS EN HERO, SELLO DORADO Y SEPARADORES
+   -------------------------------------------------------------------------- */
 body.is-holiday-season .hero-arch-frame {
-  box-shadow: 0 0 0 1px rgba(196, 148, 51, 0.35), var(--shadow-lg);
+  border: 1px solid rgba(226, 186, 99, 0.55);
+  box-shadow:
+    0 0 0 5px rgba(114, 47, 55, 0.08),
+    var(--shadow-lg);
 }
 
+.holiday-arch-sprig {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  color: var(--holiday-pine, #1B4332);
+}
+
+.holiday-arch-sprig-top {
+  top: -12px;
+  right: -10px;
+  width: 96px;
+  height: 96px;
+}
+
+.holiday-arch-sprig-bottom {
+  top: 18px;
+  left: -10px;
+  width: 68px;
+  height: 68px;
+  transform: scaleX(-1) rotate(-8deg);
+}
+
+/* Sello dorado con doble aro en temporada de fiestas */
 body.is-holiday-season .hero-gold-stamp {
-  box-shadow: 0 0 0 4px rgba(223, 180, 86, 0.22), 0 12px 28px rgba(34, 30, 27, 0.18);
+  background: radial-gradient(circle at 32% 28%, #EED082 0%, #DFB456 68%, #CFA03B 100%);
+  border: 2px solid #FBF7EF;
+  outline: 2px solid #C49433;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 5px rgba(114, 47, 55, 0.14),
+    0 14px 30px rgba(34, 30, 27, 0.22);
 }
 
-/* Nota festiva discreta en la sección de eventos */
+body.is-holiday-season .stamp-default {
+  display: none;
+}
+
+.stamp-holiday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.stamp-holiday-star {
+  width: 11px;
+  height: 11px;
+  color: var(--holiday-wine, #722F37);
+  margin-bottom: 2px;
+}
+
+.stamp-holiday small {
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stamp-holiday strong {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 2px 0;
+  color: var(--holiday-wine-deep, #582128);
+}
+
+/* Separador botánico limpio entre secciones */
+.holiday-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 2rem auto 0;
+  max-width: 520px;
+}
+
+.holiday-divider-line {
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(196, 148, 51, 0.55), transparent);
+}
+
+.holiday-divider-ornament {
+  width: 78px;
+  height: 22px;
+  color: var(--holiday-pine, #1B4332);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. BLOQUE COMPACTO DE COMBOS DE NAVIDAD Y AÑO NUEVO
+   -------------------------------------------------------------------------- */
+.holiday-combos {
+  margin-top: 2.1rem;
+  padding: clamp(1.25rem, 2.8vw, 1.8rem);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #FCF8EF 0%, #F7EFE0 100%);
+  border: 1px solid rgba(114, 47, 55, 0.24);
+  box-shadow: 0 10px 28px rgba(114, 47, 55, 0.08);
+  position: relative;
+}
+
+.holiday-combos-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.holiday-combos-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--holiday-wine, #722F37);
+  margin-bottom: 0.35rem;
+}
+
+.holiday-combos-kicker svg {
+  width: 14px;
+  height: 14px;
+  color: var(--gold-deep);
+}
+
+.holiday-combos-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.holiday-combos-sub {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  max-width: 44ch;
+  line-height: 1.5;
+}
+
+.holiday-combos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.holiday-combo-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.holiday-combo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--holiday-wine, #722F37);
+  box-shadow: var(--shadow-sm);
+}
+
+.holiday-combo-card.is-featured {
+  border: 1.5px solid var(--holiday-wine, #722F37);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF9F2 100%);
+  box-shadow: 0 8px 22px rgba(114, 47, 55, 0.1);
+}
+
+.holiday-combo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.holiday-combo-units {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--holiday-pine, #1B4332);
+  color: #FBF7EF;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.holiday-combo-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--holiday-wine, #722F37);
+  background-color: #F7E8EA;
+  border: 1px solid rgba(114, 47, 55, 0.22);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.holiday-combo-name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.holiday-combo-items {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.holiday-combo-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.holiday-combo-price-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.holiday-combo-price-wrap span {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.holiday-combo-price-wrap strong {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  color: var(--holiday-wine, #722F37);
+  line-height: 1.1;
+}
+
+.holiday-combo-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--holiday-wine, #722F37);
+  color: #FBF7EF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.holiday-combo-btn:hover {
+  background-color: var(--holiday-wine-deep, #582128);
+  transform: translateY(-1px);
+}
+
+.holiday-combo-btn.is-loaded {
+  background-color: var(--holiday-pine, #1B4332);
+}
+
+/* Nota festiva en la sección de eventos */
 .holiday-event-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   margin-bottom: 1rem;
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: var(--radius-pill);
-  background-color: rgba(223, 180, 86, 0.14);
-  border: 1px solid rgba(223, 180, 86, 0.35);
-  color: var(--gold);
-  font-size: 0.76rem;
+  background-color: rgba(226, 186, 99, 0.16);
+  border: 1px solid rgba(226, 186, 99, 0.45);
+  color: #F6DF9F;
+  font-size: 0.78rem;
   font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .holiday-combos-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
   .holiday-banner {
-    padding: 7px 0;
-    font-size: 0.76rem;
+    padding: 8px 0;
+    font-size: 0.78rem;
   }
 
   .holiday-banner-inner {
-    gap: 4px 8px;
+    gap: 6px 10px;
   }
 
   .holiday-banner-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding: 2px 4px;
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+
+  .holiday-arch-sprig-top {
+    width: 74px;
+    height: 74px;
+    top: -8px;
+    right: -6px;
+  }
+
+  .holiday-arch-sprig-bottom {
+    width: 54px;
+    height: 54px;
+    top: 12px;
+    left: -8px;
+  }
+
+  .stamp-holiday small {
+    font-size: 0.44rem;
+  }
+
+  .stamp-holiday strong {
+    font-size: 0.76rem;
+  }
+
+  .holiday-combo-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .holiday-combo-btn {
+    width: 100%;
+    text-align: center;
   }
 }

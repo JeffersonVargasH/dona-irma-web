@@ -6,7 +6,8 @@
 :root {
   /* Paleta de Colores Original Mejorada */
   --bg-cream: #F6F1E7;          /* Crema cálido principal */
-  --bg-cream-alt: #EFE8DA;      /* Banda crema secundaria (barra de pagos) */
+  --bg-cream-alt: #ECE4D5;      /* Banda crema secundaria (contraste cálido editorial) */
+  --surface-warm: #FCF9F3;      /* Superficie papel artesanal */
   --bg-card: #FFFFFF;           /* Blanco puro para las cards horizontales */
 
   /* Terracota Protagonista */

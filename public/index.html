@@ -100,12 +100,12 @@
     <div class="container holiday-banner-inner">
       <span class="holiday-banner-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z" />
         </svg>
-        Fiestas en Cajamarca
+        Navidad y Año Nuevo
       </span>
-      <span class="holiday-banner-text">Separa con tiempo tus tamales y humitas para Navidad y Año Nuevo.</span>
-      <a class="holiday-banner-link" href="#armar-pedido">Reservar encargo →</a>
+      <span class="holiday-banner-text">Separa a tiempo tus tamales y humitas para compartir en mesa familiar.</span>
+      <a class="holiday-banner-link" href="#combos-fiestas">Ver combos de fiestas →</a>
     </div>
   </div>
 
@@ -174,6 +174,18 @@
   </header>
 
   <main id="contenido-principal">
+    <div class="global-paused-banner" id="global-paused-banner" role="status" hidden>
+      <div class="container global-paused-inner">
+        <strong>Pedidos web pausados por hoy.</strong>
+        <span>Escríbenos por WhatsApp para consultar disponibilidad o agendar para mañana.</span>
+        <a class="global-paused-link" data-wa-intent="general"
+          href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20saber%20si%20tiene%20tamales%20y%20humitas%20disponibles%20para%20hoy."
+          target="_blank" rel="noopener noreferrer">
+          Consultar por WhatsApp ↗
+        </a>
+      </div>
+    </div>
+
     <!-- ===================================================================
            B. HERO PRINCIPAL (Marco en Arco + Sello Circular Dorado)
            =================================================================== -->
@@ -215,6 +227,21 @@
 
         <div class="hero-visual reveal">
           <div class="hero-arch-wrapper">
+            <!-- Detalle botánico navideño sutil (solo visible con is-holiday-season) -->
+            <svg class="holiday-arch-sprig holiday-arch-sprig-top holiday-only" viewBox="0 0 110 110" fill="none" aria-hidden="true">
+              <path d="M22 24c24 8 44 26 60 52" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M36 30l-7-10M44 35l4-12M54 42l10-9M63 51l14-4M71 61l15 2M46 37l-12 3M57 47l-11 6M66 58l-10 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M79 20l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2 2-5.5z" fill="#E2BA63" />
+              <circle cx="52" cy="24" r="2.2" fill="#722F37" />
+              <circle cx="87" cy="48" r="2" fill="#E2BA63" />
+            </svg>
+
+            <svg class="holiday-arch-sprig holiday-arch-sprig-bottom holiday-only" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+              <path d="M18 68c22-7 40-22 52-44" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M32 62l-5 10M44 55l2 11M55 46l8 8M64 36l11 4M40 57l-11-3M52 48l-9-7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M72 64l1.6 4.4 4.4 1.6-4.4 1.6L72 76l-1.6-4.4L66 70l4.4-1.6L72 64z" fill="#E2BA63" />
+            </svg>
+
             <div class="hero-arch-frame">
               <div class="hero-arch-inner">
                 <img src="assets/images/hero-referencia.jpg"
@@ -225,9 +252,19 @@
             </div>
 
             <div class="hero-gold-stamp" aria-hidden="true">
-              <small>Un gusto</small>
-              <strong>para</strong>
-              <small>compartir</small>
+              <div class="stamp-default">
+                <small>Un gusto</small>
+                <strong>para</strong>
+                <small>compartir</small>
+              </div>
+              <div class="stamp-holiday holiday-only">
+                <svg class="stamp-holiday-star" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" />
+                </svg>
+                <small>Especial de</small>
+                <strong>Fiestas</strong>
+                <small>Para compartir</small>
+              </div>
             </div>
           </div>
         </div>
@@ -235,42 +272,47 @@
     </section>
 
     <!-- ===================================================================
-           B2. FRANJA TERRACOTA DE 3 PILARES
+           B2. FRANJA TERRACOTA DE CONFIANZA (3 PILARES CLAROS)
            =================================================================== -->
-    <div class="pillars-bar" aria-label="Características de atención">
+    <div class="pillars-bar" aria-label="Puntos clave de atención">
       <div class="container pillars-grid">
         <div class="pillar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 12v8H4v-8" />
-            <rect x="2" y="7" width="20" height="5" />
-            <line x1="12" y1="22" x2="12" y2="7" />
-            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
-            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
-          </svg>
-          <span>Para tus antojos de cada día</span>
+          <span class="pillar-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M12 2v3" />
+              <path d="M7 4l1.5 2.5" />
+              <path d="M17 4l-1.5 2.5" />
+              <path d="M4 13h16a7 7 0 0 1-14 0z" />
+              <path d="M6 20h12" />
+            </svg>
+          </span>
+          <span>Hechos al día en Cajamarca</span>
         </div>
 
         <div class="pillar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-          </svg>
-          <span>También recibimos encargos</span>
+          <span class="pillar-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2.5" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+              <path d="M15 15h3" />
+            </svg>
+          </span>
+          <span>Yape, Plin o efectivo</span>
         </div>
 
         <div class="pillar-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <rect x="1" y="3" width="15" height="13" />
-            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-            <circle cx="5.5" cy="18.5" r="2.5" />
-            <circle cx="18.5" cy="18.5" r="2.5" />
-          </svg>
-          <span>Delivery y recojo en Cajamarca</span>
+          <span class="pillar-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="1" y="3" width="15" height="13" />
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+          </span>
+          <span>Delivery o recojo frente a MegaPlaza</span>
         </div>
       </div>
     </div>
@@ -291,61 +333,85 @@
         </div>
 
         <div class="products-grid">
-          <!-- Producto 01: Tamales -->
+          <!-- Producto 1: Tamales -->
           <article class="product-card-horizontal reveal">
             <div class="product-photo">
               <img src="assets/images/tamales-referencia.jpg"
                 alt="Tamales servidos en plato" width="480" height="420" loading="lazy"
                 decoding="async" />
+              <span class="product-photo-tag">Clásico y especial</span>
             </div>
             <div class="product-info">
-              <span class="product-index">01 · Nuestros productos</span>
+              <div class="product-header-meta">
+                <span class="product-index">Maíz blanco & relleno casero</span>
+                <span class="product-price-pill" id="chip-tamales-price">Desde S/ 2.50</span>
+              </div>
               <h3 class="product-title">Tamales</h3>
               <p class="product-desc">
-                Disponibles en presentaciones que varían en tamaño y contenido para tu desayuno, cena o reunión.
+                Jugosos y recién hechos en hoja, con presentaciones clásico y especial para tu desayuno, cena o reunión.
               </p>
               <div class="product-chips" aria-label="Opciones de tamales">
                 <span class="product-chip">Distintos tamaños</span>
-                <span class="product-chip" id="chip-tamales-price">Desde S/ 2.50</span>
+                <span class="product-chip">Preparación diaria</span>
               </div>
-              <div class="product-actions-row">
-                <a class="text-action-link" data-wa-intent="tamales"
-                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20tamales%20para%20hoy."
-                  target="_blank" rel="noopener noreferrer">
-                  Pedir tamales <span>↗</span>
-                </a>
-                <a class="product-prefill-link" href="#armar-pedido" data-prefill-product="tamales">
-                  Armar detalle ↓
-                </a>
+              <div class="product-actions-stack">
+                <div class="product-add-row">
+                  <button type="button" class="btn btn-terracotta product-add-btn" data-add-product="tamal">
+                    + Agregar al pedido
+                  </button>
+                  <a class="product-added-feedback" href="#armar-pedido" data-product-feedback="tamal" hidden></a>
+                </div>
+                <div class="product-actions-row">
+                  <a class="text-action-link" data-wa-intent="tamales"
+                    href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20tamales%20para%20hoy."
+                    target="_blank" rel="noopener noreferrer">
+                    Pedir por WhatsApp <span>↗</span>
+                  </a>
+                  <a class="product-prefill-link" href="#armar-pedido" data-prefill-product="tamales">
+                    Elegir tamaño ↓
+                  </a>
+                </div>
               </div>
             </div>
           </article>
 
-          <!-- Producto 02: Humitas -->
+          <!-- Producto 2: Humitas -->
           <article class="product-card-horizontal reveal">
             <div class="product-photo">
               <img src="assets/images/humitas-referencia.jpg" alt="Humitas servidas sobre plato de madera" width="480"
                 height="420" loading="lazy" decoding="async" />
+              <span class="product-photo-tag">Dulces y con queso</span>
             </div>
             <div class="product-info">
-              <span class="product-index">02 · Nuestros productos</span>
+              <div class="product-header-meta">
+                <span class="product-index">Receta tradicional cajamarquina</span>
+                <span class="product-price-pill" id="chip-humitas-price">Desde S/ 1.50</span>
+              </div>
               <h3 class="product-title">Humitas</h3>
               <p class="product-desc">
-                Consulta las presentaciones, tamaños y precios disponibles para disfrutar hoy o por encargo.
+                Suaves y aromáticas, en versión dulce o salada con queso cajamarquino. Ideales para compartir en familia.
               </p>
               <div class="product-chips" aria-label="Opciones de humitas">
+                <span class="product-chip">Dulce o con queso</span>
                 <span class="product-chip">Para compartir</span>
-                <span class="product-chip" id="chip-humitas-price">Desde S/ 1.50</span>
               </div>
-              <div class="product-actions-row">
-                <a class="text-action-link" data-wa-intent="humitas"
-                  href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20humitas%20para%20hoy."
-                  target="_blank" rel="noopener noreferrer">
-                  Pedir humitas <span>↗</span>
-                </a>
-                <a class="product-prefill-link" href="#armar-pedido" data-prefill-product="humitas">
-                  Armar detalle ↓
-                </a>
+              <div class="product-actions-stack">
+                <div class="product-add-row">
+                  <button type="button" class="btn btn-terracotta product-add-btn" data-add-product="humita">
+                    + Agregar al pedido
+                  </button>
+                  <a class="product-added-feedback" href="#armar-pedido" data-product-feedback="humita" hidden></a>
+                </div>
+                <div class="product-actions-row">
+                  <a class="text-action-link" data-wa-intent="humitas"
+                    href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20hacer%20un%20pedido%20de%20humitas%20para%20hoy."
+                    target="_blank" rel="noopener noreferrer">
+                    Pedir por WhatsApp <span>↗</span>
+                  </a>
+                  <a class="product-prefill-link" href="#armar-pedido" data-prefill-product="humitas">
+                    Elegir variedad ↓
+                  </a>
+                </div>
               </div>
             </div>
           </article>
@@ -375,6 +441,91 @@
             </figcaption>
           </figure>
         </div>
+
+        <!-- Separador botánico navideño (solo temporada) -->
+        <div class="holiday-divider holiday-only" aria-hidden="true">
+          <span class="holiday-divider-line"></span>
+          <svg class="holiday-divider-ornament" viewBox="0 0 90 26" fill="none">
+            <path d="M10 13h22M58 13h22" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.55" />
+            <path d="M26 13l-5-4.5M30 13l-4 4.5M64 13l5-4.5M60 13l4 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M45 4l1.8 5.2L52 11l-5.2 1.8L45 18l-1.8-5.2L38 11l5.2-1.8L45 4z" fill="#C49433" />
+          </svg>
+          <span class="holiday-divider-line"></span>
+        </div>
+
+        <!-- Combos rápidos de Navidad y Año Nuevo (solo visible con is-holiday-season) -->
+        <section class="holiday-combos holiday-only reveal" id="combos-fiestas" aria-labelledby="holiday-combos-heading">
+          <div class="holiday-combos-head">
+            <div>
+              <span class="holiday-combos-kicker">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z" />
+                </svg>
+                Combos de Navidad y Año Nuevo
+              </span>
+              <h3 class="holiday-combos-title" id="holiday-combos-heading">Listos para la mesa familiar</h3>
+            </div>
+            <p class="holiday-combos-sub">
+              Precarga una combinación en un toque y ajusta las cantidades a tu gusto antes de enviar tu pedido.
+            </p>
+          </div>
+
+          <div class="holiday-combos-grid">
+            <article class="holiday-combo-card">
+              <div class="holiday-combo-top">
+                <span class="holiday-combo-units">12 und.</span>
+                <span class="holiday-combo-badge">Desayuno familiar</span>
+              </div>
+              <h4 class="holiday-combo-name">Mañana de Fiestas</h4>
+              <p class="holiday-combo-items">6 Tamales clásicos + 6 Humitas dulces para compartir en casa.</p>
+              <div class="holiday-combo-footer">
+                <div class="holiday-combo-price-wrap">
+                  <span>Estimado</span>
+                  <strong data-combo-price="desayuno-12">S/ 24.00</strong>
+                </div>
+                <button type="button" class="holiday-combo-btn" data-holiday-combo="desayuno-12">
+                  Cargar 12 und. ↓
+                </button>
+              </div>
+            </article>
+
+            <article class="holiday-combo-card is-featured">
+              <div class="holiday-combo-top">
+                <span class="holiday-combo-units">24 und.</span>
+                <span class="holiday-combo-badge">Ideal Nochebuena</span>
+              </div>
+              <h4 class="holiday-combo-name">Mesa de Celebración</h4>
+              <p class="holiday-combo-items">12 Tamales clásicos + 6 Tamales especiales + 6 Humitas con queso.</p>
+              <div class="holiday-combo-footer">
+                <div class="holiday-combo-price-wrap">
+                  <span>Estimado</span>
+                  <strong data-combo-price="cena-24">S/ 66.00</strong>
+                </div>
+                <button type="button" class="holiday-combo-btn" data-holiday-combo="cena-24">
+                  Cargar 24 und. ↓
+                </button>
+              </div>
+            </article>
+
+            <article class="holiday-combo-card">
+              <div class="holiday-combo-top">
+                <span class="holiday-combo-units">36 und.</span>
+                <span class="holiday-combo-badge">Reunión grande</span>
+              </div>
+              <h4 class="holiday-combo-name">Mesa Grande de Año Nuevo</h4>
+              <p class="holiday-combo-items">18 Tamales clásicos + 10 Humitas dulces + 8 Humitas con queso.</p>
+              <div class="holiday-combo-footer">
+                <div class="holiday-combo-price-wrap">
+                  <span>Estimado</span>
+                  <strong data-combo-price="reunion-36">S/ 76.00</strong>
+                </div>
+                <button type="button" class="holiday-combo-btn" data-holiday-combo="reunion-36">
+                  Cargar 36 und. ↓
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
 
         <!-- Asistente Dinámico de Pedido por WhatsApp -->
         <div class="quick-order-box reveal" id="armar-pedido" aria-label="Armador rápido de pedido para WhatsApp">
@@ -454,7 +605,7 @@
                 <div class="qo-field">
                   <label for="qo-customer-phone">Tu WhatsApp / celular *</label>
                   <input type="tel" id="qo-customer-phone" class="qo-text-input" maxlength="20" autocomplete="tel"
-                    placeholder="Ej. 947 000 000" />
+                    inputmode="numeric" placeholder="Ej. 947 000 000 (9 dígitos)" />
                 </div>
               </div>
 
@@ -819,18 +970,29 @@
   </footer>
 
   <!-- =====================================================================
-         I. BARRA FLOTANTE INFERIOR PARA MÓVILES (Sticky Mobile Action Bar)
+         I. BARRA FLOTANTE INFERIOR INTELIGENTE PARA MÓVILES
          ===================================================================== -->
-  <div class="mobile-sticky-bar" aria-label="Acciones rápidas en móvil">
-    <div class="mobile-sticky-grid">
-      <a class="btn btn-terracotta" data-wa-intent="general" data-wa-target="principal"
-        href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20saber%20si%20tiene%20tamales%20y%20humitas%20disponibles%20para%20hoy."
-        target="_blank" rel="noopener noreferrer">
-        Pedir por WhatsApp
+  <div class="mobile-sticky-bar" id="mobile-sticky-bar" aria-label="Resumen rápido de pedido en móvil">
+    <div class="mobile-sticky-inner">
+      <a class="mobile-sticky-summary" id="mobile-sticky-summary" href="#armar-pedido">
+        <span class="mobile-sticky-kicker" id="mobile-sticky-kicker">Tu pedido</span>
+        <strong class="mobile-sticky-value" id="mobile-sticky-value">Desde S/ 1.50</strong>
       </a>
-      <a class="btn btn-outline-card" href="#armar-pedido">
-        Armar pedido
-      </a>
+      <div class="mobile-sticky-actions">
+        <a class="btn btn-outline-card mobile-sticky-wa" id="mobile-sticky-wa" data-wa-intent="general"
+          data-wa-target="principal"
+          href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20saber%20si%20tiene%20tamales%20y%20humitas%20disponibles%20para%20hoy."
+          target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path
+              d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+        </a>
+        <button type="button" class="btn btn-terracotta mobile-sticky-cta" id="mobile-sticky-cta">
+          Armar pedido
+        </button>
+      </div>
     </div>
   </div>
 </body>

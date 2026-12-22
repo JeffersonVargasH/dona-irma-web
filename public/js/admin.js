@@ -258,10 +258,19 @@ function showManualCreatedBanner(order) {
   statusBanner.hidden = false;
 }
 
-function setAuthenticatedUI(isAuth) {
+function setAuthenticatedUI(isAuth, { expired = false } = {}) {
   loginView.hidden = isAuth;
   dashboardView.hidden = !isAuth;
   logoutBtn.hidden = !isAuth;
+  if (loginErrorEl) {
+    if (!isAuth && expired) {
+      loginErrorEl.textContent = 'Tu sesión expiró, vuelve a ingresar.';
+      loginErrorEl.hidden = false;
+    } else {
+      loginErrorEl.textContent = '';
+      loginErrorEl.hidden = true;
+    }
+  }
 }
 
 function applyMobileColumnVisibility() {
@@ -684,7 +693,7 @@ function renderPendingTray(pendingOrders) {
     confirmWaBtn.className = 'btn btn-terracotta btn-sm';
     confirmWaBtn.textContent = 'Confirmar y WhatsApp ↗';
     confirmWaBtn.addEventListener('click', async function () {
-      const links = buildOrderLinks(order);
+      const links = buildOrderWhatsAppUrl(order);
       await patchOrder(order.id, { status: 'nuevo' });
       window.open(links.waUrl, '_blank', 'noopener,noreferrer');
     });
@@ -968,7 +977,7 @@ function renderCatalogAdmin() {
         showBanner(statusBanner, 'Presentación "' + data.product.name + '" actualizada.');
       } catch (err) {
         if (err.unauthorized) {
-          setAuthenticatedUI(false);
+          setAuthenticatedUI(false, { expired: true });
           return;
         }
         showBanner(errorBanner, err.message || 'No se pudo actualizar la presentación.');
@@ -1053,7 +1062,7 @@ async function patchOrder(orderId, patch) {
     showBanner(statusBanner, 'Pedido ' + data.order.orderCode + ' actualizado.');
   } catch (err) {
     if (err.unauthorized) {
-      setAuthenticatedUI(false);
+      setAuthenticatedUI(false, { expired: true });
       return;
     }
     showBanner(errorBanner, err.message || 'No se pudo actualizar el pedido.');
@@ -1290,7 +1299,7 @@ async function loadDashboardData() {
     renderBusinessAdmin();
   } catch (err) {
     if (err.unauthorized) {
-      setAuthenticatedUI(false);
+      setAuthenticatedUI(false, { expired: true });
       return;
     }
     showBanner(errorBanner, 'No se pudo cargar la información del panel.');
@@ -1409,7 +1418,7 @@ if (businessForm) {
       showBanner(statusBanner, 'Configuración del negocio guardada correctamente.');
     } catch (err) {
       if (err.unauthorized) {
-        setAuthenticatedUI(false);
+        setAuthenticatedUI(false, { expired: true });
         return;
       }
       showBanner(errorBanner, err.message || 'No se pudo guardar la configuración del negocio.');
@@ -1479,6 +1488,10 @@ if (pauseBtn) {
           : 'Pedidos web reactivados.'
       );
     } catch (err) {
+      if (err.unauthorized) {
+        setAuthenticatedUI(false, { expired: true });
+        return;
+      }
       showBanner(errorBanner, err.message || 'No se pudo cambiar el estado de la tienda.');
     }
   });
@@ -1610,7 +1623,7 @@ if (manualForm) {
     } catch (err) {
       if (err.unauthorized) {
         closeManualModal();
-        setAuthenticatedUI(false);
+        setAuthenticatedUI(false, { expired: true });
         return;
       }
       manualErrorEl.textContent = err.message || 'No se pudo guardar el pedido manual.';
@@ -1642,7 +1655,7 @@ if (addProductForm) {
       showBanner(statusBanner, 'Presentación "' + data.product.name + '" agregada al catálogo.');
     } catch (err) {
       if (err.unauthorized) {
-        setAuthenticatedUI(false);
+        setAuthenticatedUI(false, { expired: true });
         return;
       }
       showBanner(errorBanner, err.message || 'No se pudo agregar la presentación.');

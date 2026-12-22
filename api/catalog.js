@@ -16,15 +16,9 @@ export default async function handler(req, res) {
     ]);
 
     const publicTenant = toPublicTenant(tenant);
-    if (process.env.VERCEL) {
-      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
-    }
-
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    if (!process.env.VERCEL) {
-      res.setHeader('Cache-Control', 'no-store');
-    }
+    res.setHeader('Cache-Control', 'no-store');
     res.end(
       JSON.stringify({
         tenant: publicTenant,

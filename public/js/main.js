@@ -116,17 +116,46 @@ function initWhatsAppLinks() {
     const confirmedWaEl = document.getElementById('qo-confirmed-wa');
     const confirmedCopyLinkBtn = document.getElementById('qo-confirmed-copy-link');
     const confirmedNewBtn = document.getElementById('qo-confirmed-new');
+    const mobileStickyBar = document.getElementById('mobile-sticky-bar');
+    const mobileStickyKicker = document.getElementById('mobile-sticky-kicker');
+    const mobileStickyValue = document.getElementById('mobile-sticky-value');
+    const mobileStickyCta = document.getElementById('mobile-sticky-cta');
+    const mobileStickyWa = document.getElementById('mobile-sticky-wa');
+    const globalPausedBanner = document.getElementById('global-paused-banner');
 
     if (!builder || !catalogList || !submitBtn) return;
 
     const whenButtons = builder.querySelectorAll('[data-qo-when]');
     const deliveryButtons = builder.querySelectorAll('[data-qo-delivery]');
     const prefillLinks = document.querySelectorAll('[data-prefill-product]');
+    const addProductButtons = document.querySelectorAll('[data-add-product]');
+    const productFeedbackBadges = document.querySelectorAll('[data-product-feedback]');
+    const holidayComboButtons = document.querySelectorAll('[data-holiday-combo]');
+    const holidayComboPriceEls = document.querySelectorAll('[data-combo-price]');
+
+    const HOLIDAY_COMBO_SPECS = {
+      'desayuno-12': [
+        { id: 'tamal-clasico', category: 'tamal', qty: 6 },
+        { id: 'humita-dulce', category: 'humita', qty: 6 }
+      ],
+      'cena-24': [
+        { id: 'tamal-clasico', category: 'tamal', qty: 12 },
+        { id: 'tamal-especial', category: 'tamal', qty: 6 },
+        { id: 'humita-salada', category: 'humita', qty: 6 }
+      ],
+      'reunion-36': [
+        { id: 'tamal-clasico', category: 'tamal', qty: 18 },
+        { id: 'humita-dulce', category: 'humita', qty: 10 },
+        { id: 'humita-salada', category: 'humita', qty: 8 }
+      ]
+    };
 
     let activeCatalog = DEFAULT_CATALOG.slice();
     let activeDeliveryZones = [];
     let lastConfirmedTrackingUrl = '';
     let isSubmitting = false;
+    let isOrdersPaused = false;
+    let confirmedOrderLock = null;
 
     const quantities = {};
     let itemRefs = {};
@@ -176,14 +205,110 @@ function initWhatsAppLinks() {
       }
     }
 
-    function syncMinPriceBadges() {
-      if (!activeCatalog || activeCatalog.length === 0) return;
+    function getCatalogMinPriceCents() {
+      let overallMin = null;
+      activeCatalog.forEach(function (item) {
+        const price = Number(item.unitPriceCents);
+        if (isNaN(price) || price <= 0) return;
+        if (overallMin === null || price < overallMin) overallMin = price;
+      });
+      return overallMin;
+    }
 
+    function normalizePeruvianMobile(rawPhone) {
+      const digits = String(rawPhone || '').replace(/\D/g, '');
+      const local9 = (digits.length === 11 && digits.startsWith('51')) ? digits.slice(2) : digits;
+      return {
+        valid: /^9\d{8}$/.test(local9),
+        clean9: local9
+      };
+    }
+
+    function resolveHolidayCombo(comboId) {
+      const spec = HOLIDAY_COMBO_SPECS[comboId];
+      if (!spec || activeCatalog.length === 0) return null;
+
+      const allocation = {};
+      let totalUnits = 0;
+      let totalCents = 0;
+
+      for (let i = 0; i < spec.length; i += 1) {
+        const entry = spec[i];
+        const target = activeCatalog.find(function (item) { return item.id === entry.id; }) ||
+          activeCatalog.find(function (item) { return item.category === entry.category; });
+        if (!target) return null;
+        allocation[target.id] = (allocation[target.id] || 0) + entry.qty;
+        totalUnits += entry.qty;
+        totalCents += entry.qty * Number(target.unitPriceCents || 0);
+      }
+
+      return {
+        allocation: allocation,
+        totalUnits: totalUnits,
+        totalCents: totalCents
+      };
+    }
+
+    function syncActionAvailability() {
+      const hasTamal = activeCatalog.some(function (item) { return item.category === 'tamal'; });
+      const hasHumita = activeCatalog.some(function (item) { return item.category === 'humita'; });
+
+      addProductButtons.forEach(function (btn) {
+        const category = btn.getAttribute('data-add-product') === 'humita' ? 'humita' : 'tamal';
+        const hasCat = category === 'humita' ? hasHumita : hasTamal;
+        const disabled = isOrdersPaused || !hasCat;
+        btn.disabled = disabled;
+        if (!btn.classList.contains('is-just-added')) {
+          if (isOrdersPaused) btn.textContent = 'Pedidos pausados';
+          else if (!hasCat) btn.textContent = 'Agotado por hoy';
+          else btn.textContent = '+ Agregar al pedido';
+        }
+      });
+
+      prefillLinks.forEach(function (link) {
+        const chosen = link.getAttribute('data-prefill-product');
+        const hasCat = chosen === 'humitas' ? hasHumita : hasTamal;
+        link.classList.toggle('is-disabled', isOrdersPaused || !hasCat);
+        link.setAttribute('aria-disabled', (isOrdersPaused || !hasCat) ? 'true' : 'false');
+      });
+
+      holidayComboButtons.forEach(function (btn) {
+        if (!btn.dataset.originalLabel) {
+          btn.dataset.originalLabel = btn.textContent.trim();
+        }
+        const comboId = btn.getAttribute('data-holiday-combo');
+        const resolved = resolveHolidayCombo(comboId);
+        const disabled = isOrdersPaused || !resolved;
+        btn.disabled = disabled;
+        if (!btn.classList.contains('is-loaded')) {
+          if (isOrdersPaused) btn.textContent = 'Pedidos pausados';
+          else if (!resolved) btn.textContent = 'No disponible';
+          else btn.textContent = btn.dataset.originalLabel;
+        }
+      });
+
+      if (presetEventBtn) {
+        presetEventBtn.disabled = isOrdersPaused || activeCatalog.length === 0;
+      }
+    }
+
+    function syncHolidayComboPrices() {
+      holidayComboPriceEls.forEach(function (el) {
+        const comboId = el.getAttribute('data-combo-price');
+        const resolved = resolveHolidayCombo(comboId);
+        el.textContent = (resolved && resolved.totalCents > 0)
+          ? formatSoles(resolved.totalCents)
+          : 'No disponible';
+      });
+      syncActionAvailability();
+    }
+
+    function syncMinPriceBadges() {
       let overallMin = null;
       let tamalMin = null;
       let humitaMin = null;
 
-      activeCatalog.forEach(function (item) {
+      (activeCatalog || []).forEach(function (item) {
         const price = Number(item.unitPriceCents);
         if (isNaN(price) || price <= 0) return;
         if (overallMin === null || price < overallMin) overallMin = price;
@@ -191,15 +316,16 @@ function initWhatsAppLinks() {
         if (item.category === 'humita' && (humitaMin === null || price < humitaMin)) humitaMin = price;
       });
 
-      if (heroMinPriceEl && overallMin !== null) {
-        heroMinPriceEl.textContent = formatSoles(overallMin);
+      if (heroMinPriceEl) {
+        heroMinPriceEl.textContent = overallMin !== null ? formatSoles(overallMin) : 'Consultar';
       }
-      if (chipTamalesPriceEl && tamalMin !== null) {
-        chipTamalesPriceEl.textContent = 'Desde ' + formatSoles(tamalMin);
+      if (chipTamalesPriceEl) {
+        chipTamalesPriceEl.textContent = tamalMin !== null ? 'Desde ' + formatSoles(tamalMin) : 'No disponible';
       }
-      if (chipHumitasPriceEl && humitaMin !== null) {
-        chipHumitasPriceEl.textContent = 'Desde ' + formatSoles(humitaMin);
+      if (chipHumitasPriceEl) {
+        chipHumitasPriceEl.textContent = humitaMin !== null ? 'Desde ' + formatSoles(humitaMin) : 'No disponible';
       }
+      syncHolidayComboPrices();
     }
 
     function loadCustomerProfile() {
@@ -334,9 +460,13 @@ function initWhatsAppLinks() {
     function buildQuickOrderMessage(totals, extra) {
       const lines = [];
       const cleanName = state.customerName.trim();
-      const cleanPhone = state.customerPhone.trim();
+      const phoneCheck = normalizePeruvianMobile(state.customerPhone);
+      const cleanPhone = phoneCheck.valid ? phoneCheck.clean9 : state.customerPhone.trim();
       const cleanAddress = state.address.trim();
       const cleanNotes = state.notes.trim();
+      const selectedZone = getSelectedZone();
+      const zoneFeeCents = selectedZone ? Number(selectedZone.feeCents || 0) : 0;
+      const grandTotalCents = totals.subtotalCents + zoneFeeCents;
 
       if (totals.totalUnits === 0) {
         lines.push('Hola Doña Irma, quisiera consultar disponibilidad de tamales y humitas.');
@@ -363,9 +493,22 @@ function initWhatsAppLinks() {
         });
 
         const unitWord = totals.totalUnits === 1 ? 'unidad' : 'unidades';
-        lines.push(
-          'Total: ' + totals.totalUnits + ' ' + unitWord + ' · Subtotal aprox.: ' + formatSoles(totals.subtotalCents)
-        );
+        if (state.delivery === 'delivery' && selectedZone) {
+          if (zoneFeeCents > 0) {
+            lines.push('Subtotal productos (' + totals.totalUnits + ' ' + unitWord + '): ' + formatSoles(totals.subtotalCents));
+            lines.push('Delivery (' + selectedZone.label + '): ' + formatSoles(zoneFeeCents));
+            lines.push('Total: ' + formatSoles(grandTotalCents));
+          } else {
+            lines.push(
+              'Subtotal productos (' + totals.totalUnits + ' ' + unitWord + '): ' +
+              formatSoles(totals.subtotalCents) + ' (+ delivery: ' + selectedZone.label + ')'
+            );
+          }
+        } else {
+          lines.push(
+            'Total: ' + totals.totalUnits + ' ' + unitWord + ' · Subtotal aprox.: ' + formatSoles(totals.subtotalCents)
+          );
+        }
       }
 
       if (cleanName || cleanPhone) {
@@ -378,11 +521,16 @@ function initWhatsAppLinks() {
       lines.push('Para: ' + getScheduledText());
 
       if (state.delivery === 'delivery') {
-        lines.push(
-          cleanAddress
-            ? 'Modalidad: Delivery en Cajamarca (' + cleanAddress + ')'
-            : 'Modalidad: Delivery en Cajamarca (consultar costo de envío)'
-        );
+        const zoneSuffix = selectedZone ? selectedZone.label : '';
+        if (cleanAddress && zoneSuffix) {
+          lines.push('Modalidad: Delivery — ' + zoneSuffix + ' (' + cleanAddress + ')');
+        } else if (cleanAddress) {
+          lines.push('Modalidad: Delivery en Cajamarca (' + cleanAddress + ')');
+        } else if (zoneSuffix) {
+          lines.push('Modalidad: Delivery — ' + zoneSuffix);
+        } else {
+          lines.push('Modalidad: Delivery en Cajamarca (consultar costo de envío)');
+        }
       } else {
         lines.push('Modalidad: Recojo en punto de venta (frente a MegaPlaza)');
       }
@@ -399,6 +547,10 @@ function initWhatsAppLinks() {
     }
 
     function setItemQuantity(itemId, nextQty, skipInputSync) {
+      if (confirmedOrderLock) {
+        confirmedOrderLock = null;
+        if (confirmedCard) confirmedCard.hidden = true;
+      }
       quantities[itemId] = clampQty(nextQty);
       clearFormError();
       renderQuickOrder(skipInputSync ? itemId : null);
@@ -580,24 +732,138 @@ function initWhatsAppLinks() {
 
       const isScheduledOrGroup = totals.totalUnits >= 20 || (totals.totalUnits > 0 && state.when === 'Otra fecha');
       if (eventHint) eventHint.hidden = !isScheduledOrGroup;
-      if (dateWrap) dateWrap.hidden = state.when !== 'Otra fecha' && totals.totalUnits < 20;
+      if (dateWrap) dateWrap.hidden = state.when !== 'Otra fecha';
       if (addressWrap) addressWrap.hidden = state.delivery !== 'delivery';
 
       if (!isSubmitting) {
-        submitBtn.textContent = totals.totalUnits === 0
-          ? 'Consultar por WhatsApp ↗'
-          : 'Confirmar pedido y abrir WhatsApp ↗';
+        if (isOrdersPaused) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Pedidos web pausados por hoy';
+        } else if (confirmedOrderLock) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Pedido ' + confirmedOrderLock.orderCode + ' registrado ✓';
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = totals.totalUnits === 0
+            ? 'Consultar por WhatsApp ↗'
+            : 'Confirmar pedido y abrir WhatsApp ↗';
+        }
       }
 
-      const message = buildQuickOrderMessage(totals);
+      const message = confirmedOrderLock
+        ? confirmedOrderLock.finalMessage
+        : buildQuickOrderMessage(totals);
       if (previewEl) previewEl.textContent = message;
 
       if (altSubmitBtn) {
         altSubmitBtn.href = buildWhatsAppUrl(WHATSAPP_CONFIG.alternativoPhone, message);
       }
+
+      syncProductFeedbackBadges();
+      syncMobileStickyBar(totals, grandTotalCents, zoneFeeCents, message);
+    }
+
+    function getCategoryUnits(category) {
+      let units = 0;
+      activeCatalog.forEach(function (item) {
+        if (item.category === category) {
+          units += quantities[item.id] || 0;
+        }
+      });
+      return units;
+    }
+
+    function syncProductFeedbackBadges() {
+      productFeedbackBadges.forEach(function (badge) {
+        const category = badge.getAttribute('data-product-feedback');
+        const units = getCategoryUnits(category);
+        if (units > 0) {
+          badge.textContent = '✓ ' + units + ' en pedido · Ver ↓';
+          badge.hidden = false;
+        } else {
+          badge.textContent = '';
+          badge.hidden = true;
+        }
+      });
+    }
+
+    function isCustomerFormReady() {
+      const cleanName = state.customerName.trim();
+      const phoneCheck = normalizePeruvianMobile(state.customerPhone);
+      const cleanAddress = state.address.trim();
+      if (cleanName.length < 2) return false;
+      if (!phoneCheck.valid) return false;
+      if (state.delivery === 'delivery' && cleanAddress.length < 3) return false;
+      return true;
+    }
+
+    function syncMobileStickyBar(totals, grandTotalCents, zoneFeeCents, message) {
+      if (!mobileStickyBar) return;
+
+      if (confirmedOrderLock) {
+        mobileStickyBar.classList.add('has-items');
+        if (mobileStickyKicker) {
+          mobileStickyKicker.textContent = confirmedOrderLock.orderCode + ' registrado';
+        }
+        if (mobileStickyValue) {
+          mobileStickyValue.textContent = formatSoles(confirmedOrderLock.grandTotalCents);
+        }
+        if (mobileStickyWa) {
+          mobileStickyWa.href = confirmedOrderLock.waUrl;
+        }
+        if (mobileStickyCta && !isSubmitting) {
+          mobileStickyCta.disabled = false;
+          mobileStickyCta.textContent = 'Ver mi pedido ✓';
+        }
+        return;
+      }
+
+      const hasItems = totals.totalUnits > 0;
+      mobileStickyBar.classList.toggle('has-items', hasItems);
+
+      if (mobileStickyKicker) {
+        mobileStickyKicker.textContent = hasItems
+          ? totals.totalUnits + (totals.totalUnits === 1 ? ' unidad' : ' unidades')
+          : 'Tu pedido';
+      }
+
+      if (mobileStickyValue) {
+        if (hasItems) {
+          mobileStickyValue.textContent = zoneFeeCents > 0
+            ? formatSoles(grandTotalCents) + ' inc. envío'
+            : formatSoles(totals.subtotalCents);
+        } else {
+          const minCents = getCatalogMinPriceCents();
+          mobileStickyValue.textContent = minCents !== null
+            ? 'Desde ' + formatSoles(minCents)
+            : 'Ver catálogo';
+        }
+      }
+
+      if (mobileStickyWa) {
+        const waMsg = hasItems ? message : WHATSAPP_CONFIG.messages.general;
+        mobileStickyWa.href = buildWhatsAppUrl(WHATSAPP_CONFIG.principalPhone, waMsg);
+      }
+
+      if (mobileStickyCta && !isSubmitting) {
+        if (isOrdersPaused) {
+          mobileStickyCta.disabled = true;
+          mobileStickyCta.textContent = 'Pedidos pausados';
+        } else {
+          mobileStickyCta.disabled = false;
+          if (!hasItems) {
+            mobileStickyCta.textContent = 'Armar pedido';
+          } else if (isCustomerFormReady()) {
+            mobileStickyCta.textContent = 'Confirmar pedido ↗';
+          } else {
+            mobileStickyCta.textContent = 'Completar pedido';
+          }
+        }
+      }
     }
 
     function resetBuilderForNewOrder() {
+      confirmedOrderLock = null;
       activeCatalog.forEach(function (item) {
         quantities[item.id] = 0;
       });
@@ -617,7 +883,7 @@ function initWhatsAppLinks() {
     }
 
     async function handleOrderSubmit() {
-      if (isSubmitting) return;
+      if (isSubmitting || isOrdersPaused || confirmedOrderLock) return;
       clearFormError();
 
       const totals = getTotals();
@@ -628,27 +894,39 @@ function initWhatsAppLinks() {
       }
 
       const cleanName = state.customerName.trim();
-      const cleanPhone = state.customerPhone.trim();
-      const phoneDigits = cleanPhone.replace(/\D/g, '');
+      const phoneCheck = normalizePeruvianMobile(state.customerPhone);
       const cleanAddress = state.address.trim();
 
       if (cleanName.length < 2) {
         showFormError('Ingresa tu nombre para registrar tu pedido.');
-        if (nameInput) nameInput.focus();
+        if (nameInput) {
+          nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          nameInput.focus();
+        }
         return;
       }
 
-      if (phoneDigits.length < 6 || phoneDigits.length > 15) {
-        showFormError('Ingresa un número de WhatsApp / celular válido (al menos 6 dígitos).');
-        if (phoneInput) phoneInput.focus();
+      if (!phoneCheck.valid) {
+        showFormError('Ingresa un celular peruano válido de 9 dígitos (iniciando con 9, ej. 947 000 000).');
+        if (phoneInput) {
+          phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          phoneInput.focus();
+        }
         return;
       }
 
       if (state.delivery === 'delivery' && cleanAddress.length < 3) {
         showFormError('Para delivery indica tu dirección o referencia.');
-        if (addressInput) addressInput.focus();
+        if (addressInput) {
+          addressInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          addressInput.focus();
+        }
         return;
       }
+
+      const selectedZone = getSelectedZone();
+      const zoneFeeCents = selectedZone ? Number(selectedZone.feeCents || 0) : 0;
+      const grandTotalCents = totals.subtotalCents + zoneFeeCents;
 
       isSubmitting = true;
       submitBtn.disabled = true;
@@ -656,7 +934,7 @@ function initWhatsAppLinks() {
 
       const payload = {
         customerName: cleanName,
-        customerPhone: cleanPhone,
+        customerPhone: phoneCheck.clean9,
         deliveryMode: state.delivery,
         deliveryZoneId: state.delivery === 'delivery' ? state.deliveryZoneId : '',
         deliveryAddress: state.delivery === 'delivery' ? cleanAddress : '',
@@ -698,6 +976,18 @@ function initWhatsAppLinks() {
         const waUrl = buildWhatsAppUrl(WHATSAPP_CONFIG.principalPhone, finalMessage);
         const waAltUrl = buildWhatsAppUrl(WHATSAPP_CONFIG.alternativoPhone, finalMessage);
 
+        confirmedOrderLock = {
+          orderCode: data.orderCode,
+          totalUnits: totals.totalUnits,
+          grandTotalCents: grandTotalCents,
+          waUrl: waUrl,
+          finalMessage: finalMessage
+        };
+
+        activeCatalog.forEach(function (item) {
+          quantities[item.id] = 0;
+        });
+
         try {
           window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({
             orderCode: data.orderCode,
@@ -715,8 +1005,15 @@ function initWhatsAppLinks() {
         if (confirmedTrackEl) confirmedTrackEl.href = trackingPath;
         if (confirmedWaEl) confirmedWaEl.href = waUrl;
         if (confirmedSummaryEl) {
-          confirmedSummaryEl.textContent = totals.totalUnits + ' unidades · Subtotal aprox. ' +
-            formatSoles(totals.subtotalCents) + ' · Guarda tu enlace para ver el avance en tiempo real.';
+          const unitWord = totals.totalUnits === 1 ? 'unidad' : 'unidades';
+          let moneyDesc = 'Subtotal aprox. ' + formatSoles(totals.subtotalCents);
+          if (state.delivery === 'delivery' && selectedZone) {
+            moneyDesc = zoneFeeCents > 0
+              ? 'Productos ' + formatSoles(totals.subtotalCents) + ' + Delivery ' + formatSoles(zoneFeeCents) + ' · Total ' + formatSoles(grandTotalCents)
+              : 'Subtotal aprox. ' + formatSoles(totals.subtotalCents) + ' (+ delivery ' + selectedZone.label + ')';
+          }
+          confirmedSummaryEl.textContent = totals.totalUnits + ' ' + unitWord + ' · ' +
+            moneyDesc + ' · Guarda tu enlace para ver el avance en tiempo real.';
         }
         if (confirmedCard) {
           confirmedCard.hidden = false;
@@ -730,7 +1027,6 @@ function initWhatsAppLinks() {
         window.open(buildWhatsAppUrl(WHATSAPP_CONFIG.principalPhone, fallbackMessage), '_blank', 'noopener,noreferrer');
       } finally {
         isSubmitting = false;
-        submitBtn.disabled = false;
         renderQuickOrder(null);
       }
     }
@@ -790,11 +1086,15 @@ function initWhatsAppLinks() {
         if (data && data.tenant) {
           applyTenantConfig(data.tenant);
         }
-        if (data && Array.isArray(data.products) && data.products.length > 0) {
+        if (data && Array.isArray(data.products)) {
           activeCatalog = data.products;
+          Object.keys(quantities).forEach(function (id) {
+            if (!activeCatalog.some(function (p) { return p.id === id; })) {
+              delete quantities[id];
+            }
+          });
           syncMinPriceBadges();
           renderCatalogCards();
-          renderQuickOrder(null);
         }
         applyOrdersPausedState(Boolean(data?.ordersPaused));
       } catch {
@@ -803,8 +1103,13 @@ function initWhatsAppLinks() {
     }
 
     function applyOrdersPausedState(isPaused) {
+      isOrdersPaused = Boolean(isPaused);
+      if (globalPausedBanner) {
+        globalPausedBanner.hidden = !isOrdersPaused;
+      }
+
       let banner = document.getElementById('qo-paused-banner');
-      if (isPaused) {
+      if (isOrdersPaused) {
         if (!banner && builder) {
           banner = document.createElement('div');
           banner.id = 'qo-paused-banner';
@@ -818,21 +1123,21 @@ function initWhatsAppLinks() {
             builder.prepend(banner);
           }
         }
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Pedidos web pausados por hoy';
-        }
-      } else {
-        if (banner) banner.remove();
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Enviar pedido y abrir WhatsApp ↗';
-        }
+      } else if (banner) {
+        banner.remove();
       }
+
+      syncActionAvailability();
+      renderQuickOrder(null);
     }
 
     if (presetEventBtn) {
       presetEventBtn.addEventListener('click', function () {
+        if (isOrdersPaused) return;
+        if (confirmedOrderLock) {
+          confirmedOrderLock = null;
+          if (confirmedCard) confirmedCard.hidden = true;
+        }
         activeCatalog.forEach(function (item) {
           quantities[item.id] = 0;
         });
@@ -940,12 +1245,114 @@ function initWhatsAppLinks() {
       });
     }
 
+    addProductButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (isOrdersPaused) return;
+        const category = btn.getAttribute('data-add-product') === 'humita' ? 'humita' : 'tamal';
+        const targetItem = activeCatalog.find(function (item) { return item.category === category; });
+        if (!targetItem) return;
+
+        if (confirmedOrderLock) {
+          confirmedOrderLock = null;
+          if (confirmedCard) confirmedCard.hidden = true;
+        }
+
+        setItemQuantity(targetItem.id, (quantities[targetItem.id] || 0) + 1, false);
+
+        btn.classList.add('is-just-added');
+        btn.textContent = '✓ Agregado (+1)';
+        window.clearTimeout(btn._addedTimer);
+        btn._addedTimer = window.setTimeout(function () {
+          btn.classList.remove('is-just-added');
+          syncActionAvailability();
+        }, 1100);
+
+        const targetRefs = itemRefs[targetItem.id];
+        if (targetRefs && targetRefs.cardEl) {
+          targetRefs.cardEl.classList.add('is-flash');
+          window.setTimeout(function () {
+            targetRefs.cardEl.classList.remove('is-flash');
+          }, 900);
+        }
+      });
+    });
+
+    holidayComboButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (isOrdersPaused) return;
+        const comboId = btn.getAttribute('data-holiday-combo');
+        const resolved = resolveHolidayCombo(comboId);
+        if (!resolved) return;
+
+        if (confirmedOrderLock) {
+          confirmedOrderLock = null;
+          if (confirmedCard) confirmedCard.hidden = true;
+        }
+
+        activeCatalog.forEach(function (item) {
+          quantities[item.id] = resolved.allocation[item.id] || 0;
+        });
+
+        if (resolved.totalUnits >= 20 && state.when === 'Hoy') {
+          state.when = 'Otra fecha';
+        }
+
+        clearFormError();
+        renderQuickOrder(null);
+
+        if (!btn.dataset.originalLabel) {
+          btn.dataset.originalLabel = btn.textContent.trim();
+        }
+        btn.classList.add('is-loaded');
+        btn.textContent = '✓ Cargado en tu pedido';
+        window.clearTimeout(btn._comboTimer);
+        btn._comboTimer = window.setTimeout(function () {
+          btn.classList.remove('is-loaded');
+          syncActionAvailability();
+        }, 2000);
+
+        Object.keys(resolved.allocation).forEach(function (itemId) {
+          const targetRefs = itemRefs[itemId];
+          if (targetRefs && targetRefs.cardEl) {
+            targetRefs.cardEl.classList.add('is-flash');
+            window.setTimeout(function () {
+              targetRefs.cardEl.classList.remove('is-flash');
+            }, 1100);
+          }
+        });
+
+        builder.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    if (mobileStickyCta) {
+      mobileStickyCta.addEventListener('click', function () {
+        if (isOrdersPaused) return;
+        if (confirmedOrderLock && confirmedCard) {
+          confirmedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const totals = getTotals();
+        if (totals.totalUnits === 0) {
+          builder.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        handleOrderSubmit();
+      });
+    }
+
     prefillLinks.forEach(function (link) {
       link.addEventListener('click', function () {
+        if (isOrdersPaused) return;
         const chosen = link.getAttribute('data-prefill-product');
         const targetCategory = chosen === 'humitas' ? 'humita' : 'tamal';
-        const targetItem = activeCatalog.find(function (item) { return item.category === targetCategory; }) || activeCatalog[0];
+        const targetItem = activeCatalog.find(function (item) { return item.category === targetCategory; });
         if (!targetItem) return;
+
+        if (confirmedOrderLock) {
+          confirmedOrderLock = null;
+          if (confirmedCard) confirmedCard.hidden = true;
+        }
 
         let categoryUnits = 0;
         activeCatalog.forEach(function (item) {
