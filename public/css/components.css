@@ -1197,6 +1197,23 @@
   gap: 8px;
 }
 
+.qo-pills-delivery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qo-pills-delivery .qo-pill {
+  text-align: center;
+  padding: 7px 10px;
+}
+
+.qo-delivery-hint {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
 .qo-pill {
   min-height: 40px;
   padding: 7px 14px;
@@ -1323,15 +1340,13 @@
 
 .qo-last-order-banner {
   margin-bottom: 1rem;
-  padding: 0.7rem 1rem;
+  padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);
   background-color: var(--bg-cream);
   border: 1px solid var(--border-strong);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 8px;
   font-size: 0.84rem;
   color: var(--ink-secondary);
 }
@@ -1340,11 +1355,48 @@
   display: none;
 }
 
-.qo-last-order-banner a {
+.recent-orders-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recent-orders-head strong {
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.recent-orders-head span {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.recent-orders-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent-order-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  font-size: 0.8rem;
   font-weight: 700;
+  color: var(--forest);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.recent-order-pill:hover {
+  border-color: var(--terracotta);
   color: var(--terracotta);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .qo-catalog-empty {
@@ -2211,6 +2263,11 @@
   .qo-pill {
     min-height: 44px;
     padding: 8px 15px;
+  }
+
+  .qo-pills-delivery .qo-pill {
+    padding: 8px 6px;
+    font-size: 0.82rem;
   }
 
   .qo-text-input {

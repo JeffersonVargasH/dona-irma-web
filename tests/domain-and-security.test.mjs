@@ -16,6 +16,7 @@ import {
 } from '../src/services/auth-service.js';
 import {
   computeDailyCashSummary,
+  reconcilePaymentAndDeposit,
   toPublicTrackOrder,
   validateOrderPatchPayload,
   validateOrderPayload
@@ -484,4 +485,415 @@ test('Multi-tenant seguridad: aislamiento entre negocios, validación tenant, zo
   assert.ok(matrix.length >= 25);
   const svg = buildQrSvgString('https://mercali.app/dona-irma');
   assert.ok(svg.startsWith('<svg ') && svg.includes('</svg>'));
+});
+
+test('Resumen de cocina agrupado por ventanas (Hoy, Mañana, Próximos) y exclusión de estados', () => {
+  const orders = [
+    {
+      id: 1,
+      status: 'nuevo',
+      scheduledFor: 'Hoy',
+      totalUnits: 4,
+      totalCents: 1000,
+      createdAt: FIXED_NOW.toISOString(),
+      items: [{ productNameSnapshot: 'Tamal clásico', quantity: 4 }]
+    },
+    {
+      id: 2,
+      status: 'preparando',
+      scheduledFor: 'Mañana',
+      totalUnits: 6,
+      totalCents: 900,
+      createdAt: FIXED_NOW.toISOString(),
+      items: [{ productNameSnapshot: 'Humita dulce', quantity: 6 }]
+    },
+    {
+      id: 3,
+      status: 'nuevo',
+      scheduledFor: '2026-11-25',
+      totalUnits: 10,
+      totalCents: 2500,
+      createdAt: FIXED_NOW.toISOString(),
+      items: [{ productNameSnapshot: 'Tamal clásico', quantity: 10 }]
+    },
+    {
+      id: 4,
+      status: 'por_confirmar',
+      scheduledFor: 'Hoy',
+      totalUnits: 8,
+      totalCents: 2000,
+      createdAt: FIXED_NOW.toISOString(),
+      items: [{ productNameSnapshot: 'Tamal clásico', quantity: 8 }]
+    },
+    {
+      id: 5,
+      status: 'listo',
+      scheduledFor: 'Hoy',
+      totalUnits: 3,
+      totalCents: 750,
+      createdAt: FIXED_NOW.toISOString(),
+      items: [{ productNameSnapshot: 'Tamal clásico', quantity: 3 }]
+    },
+    {
+      id: 6,
+      status: 'rechazado',
+      scheduledFor: 'Hoy',
+      totalUnits: 5,
+      totalCents: 1250,
+      createdAt: FIXED_NOW.toISOString(),
+      items: [{ productNameSnapshot: 'Tamal clásico', quantity: 5 }]
+    }
+  ];
+
+  const summary = computeProductionSummary(orders, FIXED_NOW);
+  assert.equal(summary.pendingOrdersCount, 3);
+  assert.equal(summary.pendingUnitsTotal, 20);
+  assert.equal(summary.windows.hoy.unitsTotal, 4);
+  assert.equal(summary.windows.hoy.productCounts.get('Tamal clásico'), 4);
+  assert.equal(summary.windows.manana.unitsTotal, 6);
+  assert.equal(summary.windows.manana.productCounts.get('Humita dulce'), 6);
+  assert.equal(summary.windows.proximos.unitsTotal, 10);
+  assert.equal(summary.windows.proximos.productCounts.get('Tamal clásico'), 10);
+});
+
+test('Adelanto/saldo, recálculo seguro al editar pedido y limpieza de fantasmas (>24h)', async () => {
+  // 1. Coherencia paymentStatus <-> depositCents
+  const paidSync = reconcilePaymentAndDeposit({
+    currentTotalCents: 1000,
+    currentDepositCents: 0,
+    currentPaymentStatus: 'pendiente',
+    nextTotalCents: 1000,
+    nextPaymentStatusInput: 'yape_plin'
+  });
+  assert.equal(paidSync.depositCents, 1000);
+  assert.equal(paidSync.remainingCents, 0);
+
+  const partialSync = reconcilePaymentAndDeposit({
+    currentTotalCents: 1000,
+    currentDepositCents: 0,
+    currentPaymentStatus: 'pendiente',
+    nextTotalCents: 1000,
+    nextDepositCentsInput: 500
+  });
+  assert.equal(partialSync.paymentStatus, 'parcial');
+  assert.equal(partialSync.depositCents, 500);
+  assert.equal(partialSync.remainingCents, 500);
+
+  assert.throws(
+    () =>
+      reconcilePaymentAndDeposit({
+        currentTotalCents: 1000,
+        currentDepositCents: 0,
+        currentPaymentStatus: 'pendiente',
+        nextTotalCents: 1000,
+        nextDepositCentsInput: 1200
+      }),
+    /entre S\/ 0\.00 y el total/
+  );
+
+  // 2. Servicio con edición de ítems, subida y bajada de total, y bloqueo en entregados
+  const db = {
+    nextOrderSeq: 1005,
+    nextOrderId: 5,
+    nextItemId: 10,
+    settings: { ordersPaused: false },
+    tenants: [{ id: 'dona-irma', deliveryZones: [{ id: 'centro', label: 'Centro', feeCents: 500 }] }],
+    categories: [{ tenantId: 'dona-irma', id: 'tamal', label: 'Tamales', sortOrder: 1 }],
+    products: [
+      { id: 'tamal-clasico', tenantId: 'dona-irma', name: 'Tamal clásico', unitPriceCents: 250, available: true },
+      { id: 'humita-dulce', tenantId: 'dona-irma', name: 'Humita dulce', unitPriceCents: 150, available: true }
+    ],
+    orders: [
+      {
+        id: 1,
+        tenantId: 'dona-irma',
+        orderCode: 'DI-1001',
+        trackingToken: 'a'.repeat(32),
+        status: 'nuevo',
+        paymentStatus: 'yape_plin',
+        customerName: 'Elena Ruiz',
+        customerPhone: '947111222',
+        phoneLast4: '1222',
+        deliveryMode: 'recojo',
+        deliveryZoneLabel: '',
+        deliveryAddress: '',
+        scheduledFor: 'Hoy',
+        notes: '',
+        subtotalCents: 1000,
+        deliveryFeeCents: 0,
+        totalCents: 1000,
+        depositCents: 1000,
+        remainingCents: 0,
+        totalUnits: 4,
+        source: 'web',
+        createdAt: FIXED_NOW.toISOString(),
+        updatedAt: FIXED_NOW.toISOString(),
+        items: [{ productId: 'tamal-clasico', productNameSnapshot: 'Tamal clásico', unitPriceCents: 250, quantity: 4, lineTotalCents: 1000 }]
+      },
+      {
+        id: 2,
+        tenantId: 'dona-irma',
+        orderCode: 'DI-1002',
+        trackingToken: 'b'.repeat(32),
+        status: 'entregado',
+        paymentStatus: 'efectivo',
+        customerName: 'Pedro',
+        customerPhone: '947000111',
+        phoneLast4: '0111',
+        deliveryMode: 'recojo',
+        deliveryZoneLabel: '',
+        deliveryAddress: '',
+        scheduledFor: 'Hoy',
+        notes: '',
+        subtotalCents: 500,
+        deliveryFeeCents: 0,
+        totalCents: 500,
+        depositCents: 500,
+        remainingCents: 0,
+        totalUnits: 2,
+        source: 'web',
+        createdAt: FIXED_NOW.toISOString(),
+        updatedAt: FIXED_NOW.toISOString(),
+        items: [{ productId: 'tamal-clasico', productNameSnapshot: 'Tamal clásico', unitPriceCents: 250, quantity: 2, lineTotalCents: 500 }]
+      },
+      {
+        id: 3,
+        tenantId: 'dona-irma',
+        orderCode: 'DI-1003',
+        trackingToken: 'c'.repeat(32),
+        status: 'por_confirmar',
+        paymentStatus: 'pendiente',
+        customerName: 'Fantasma Viejo',
+        customerPhone: '947333444',
+        phoneLast4: '3444',
+        deliveryMode: 'recojo',
+        deliveryZoneLabel: '',
+        deliveryAddress: '',
+        scheduledFor: 'Hoy',
+        notes: '',
+        subtotalCents: 500,
+        deliveryFeeCents: 0,
+        totalCents: 500,
+        depositCents: 0,
+        remainingCents: 500,
+        totalUnits: 2,
+        source: 'web',
+        createdAt: new Date(Date.now() - 30 * 3600 * 1000).toISOString(),
+        updatedAt: new Date(Date.now() - 30 * 3600 * 1000).toISOString(),
+        items: [{ productId: 'tamal-clasico', productNameSnapshot: 'Tamal clásico', unitPriceCents: 250, quantity: 2, lineTotalCents: 500 }]
+      },
+      {
+        id: 4,
+        tenantId: 'dona-irma',
+        orderCode: 'DI-1004',
+        trackingToken: 'd'.repeat(32),
+        status: 'por_confirmar',
+        paymentStatus: 'pendiente',
+        customerName: 'Reciente',
+        customerPhone: '947555666',
+        phoneLast4: '5666',
+        deliveryMode: 'recojo',
+        deliveryZoneLabel: '',
+        deliveryAddress: '',
+        scheduledFor: 'Hoy',
+        notes: '',
+        subtotalCents: 250,
+        deliveryFeeCents: 0,
+        totalCents: 250,
+        depositCents: 0,
+        remainingCents: 250,
+        totalUnits: 1,
+        source: 'web',
+        createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+        updatedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+        items: [{ productId: 'tamal-clasico', productNameSnapshot: 'Tamal clásico', unitPriceCents: 250, quantity: 1, lineTotalCents: 250 }]
+      }
+    ]
+  };
+
+  const memStorage = {
+    getSqlClient: () => null,
+    readLocalDb: async () => db,
+    writeLocalDb: async () => {}
+  };
+  const repoOrd = createOrderRepository(memStorage);
+  const repoCat = { async findAll() { return db.products; } };
+  const repoTen = { async findById() { return db.tenants[0]; } };
+  const svc = createOrderService({ orderRepo: repoOrd, catalogRepo: repoCat, tenantRepo: repoTen });
+
+  // Subida de total en pedido ya pagado -> baja paymentStatus a 'parcial'
+  const parsedUp = validateOrderPatchPayload({
+    id: 1,
+    items: [{ productId: 'tamal-clasico', quantity: 6 }]
+  });
+  assert.equal(parsedUp.valid, true);
+  const resUp = await svc.updateOrderAdmin(1, parsedUp.patch, { tenantId: 'dona-irma' });
+  assert.equal(resUp.order.totalCents, 1500);
+  assert.equal(resUp.order.depositCents, 1000);
+  assert.equal(resUp.order.remainingCents, 500);
+  assert.equal(resUp.order.paymentStatus, 'parcial');
+  assert.equal(resUp.meta.depositAdjusted, false);
+
+  // Bajada de total por debajo del adelanto -> clamp automático + meta.depositAdjusted
+  const resDown = await svc.updateOrderAdmin(1, {
+    items: [{ productId: 'humita-dulce', quantity: 2 }]
+  }, { tenantId: 'dona-irma' });
+  assert.equal(resDown.order.totalCents, 300);
+  assert.equal(resDown.order.depositCents, 300);
+  assert.equal(resDown.order.remainingCents, 0);
+  assert.equal(resDown.meta.depositAdjusted, true);
+  assert.equal(resDown.meta.depositExcessCents, 700);
+
+  // Bloqueo de edición en pedido entregado
+  await assert.rejects(
+    () => svc.updateOrderAdmin(2, { items: [{ productId: 'tamal-clasico', quantity: 1 }] }, { tenantId: 'dona-irma' }),
+    /pedidos activos/
+  );
+
+  // Tracking público incluye adelanto y saldo restante sin PII
+  const tracked = toPublicTrackOrder({
+    ...resUp.order,
+    totalCents: 1500,
+    depositCents: 1000,
+    remainingCents: 500,
+    paymentStatus: 'parcial'
+  });
+  assert.equal(tracked.depositCents, 1000);
+  assert.equal(tracked.remainingCents, 500);
+
+  // Caja diaria incluye adelantos parciales
+  const cashWithPartial = computeDailyCashSummary(
+    [{ status: 'nuevo', paymentStatus: 'parcial', totalCents: 1500, depositCents: 1000, createdAt: FIXED_NOW.toISOString() }],
+    FIXED_NOW
+  );
+  assert.equal(cashWithPartial.adelantoCents, 1000);
+  assert.equal(cashWithPartial.pendienteCents, 500);
+
+  // Limpieza de fantasmas (>24h en por_confirmar): borra DI-1003, conserva DI-1004, DI-1001 y DI-1002
+  const cleaned = await svc.cleanupStalePendingOrders({ tenantId: 'dona-irma', olderThanHours: 24 });
+  assert.equal(cleaned.deletedCount, 1);
+  assert.deepEqual(cleaned.deletedCodes, ['DI-1003']);
+  assert.deepEqual(db.orders.map((o) => o.orderCode), ['DI-1001', 'DI-1002', 'DI-1004']);
+});
+
+test('Modalidad "punto" (Otro punto a coordinar): creación pública con costo 0, edición en admin y tracking', async () => {
+  const db = {
+    nextOrderSeq: 2001,
+    nextOrderId: 1,
+    nextItemId: 1,
+    settings: { ordersPaused: false },
+    tenants: [{ id: 'dona-irma', deliveryZones: [{ id: 'centro', label: 'Centro', feeCents: 500 }] }],
+    categories: [{ tenantId: 'dona-irma', id: 'tamal', label: 'Tamales', sortOrder: 1 }],
+    products: [
+      { id: 'tamal-clasico', tenantId: 'dona-irma', name: 'Tamal clásico', unitPriceCents: 250, available: true }
+    ],
+    orders: []
+  };
+
+  const memStorage = {
+    getSqlClient: () => null,
+    readLocalDb: async () => db,
+    writeLocalDb: async () => {}
+  };
+  const repoOrd = createOrderRepository(memStorage);
+  const repoCat = { async findAll() { return db.products; } };
+  const repoTen = { async findById() { return db.tenants[0]; } };
+  const svc = createOrderService({ orderRepo: repoOrd, catalogRepo: repoCat, tenantRepo: repoTen });
+
+  // 1. Creación pública con referencia y monto manipulado -> fuerza deliveryFeeCents = 0
+  const parsedWithRef = validateOrderPayload({
+    customerName: 'Lucía Pérez',
+    customerPhone: '947888999',
+    deliveryMode: 'punto',
+    deliveryAddress: 'Plaza de Armas',
+    deliveryZoneId: 'centro',
+    deliveryFeeCents: 1500,
+    items: [{ productId: 'tamal-clasico', quantity: 2 }]
+  });
+  assert.equal(parsedWithRef.valid, true);
+  assert.equal(parsedWithRef.data.deliveryFeeCents, 0);
+  assert.equal(parsedWithRef.data.deliveryZoneId, '');
+  assert.equal(parsedWithRef.data.deliveryAddress, 'Plaza de Armas');
+
+  const order1 = await svc.createOrder(parsedWithRef.data, { tenantId: 'dona-irma', source: 'web' });
+  assert.equal(order1.deliveryMode, 'punto');
+  assert.equal(order1.deliveryFeeCents, 0);
+  assert.equal(order1.deliveryZoneLabel, '');
+  assert.equal(order1.totalCents, 500);
+  assert.equal(order1.deliveryAddress, 'Plaza de Armas');
+
+  // Tracking expone meetingPoint sin filtrar deliveryAddress ni MegaPlaza
+  const tracked1 = toPublicTrackOrder(order1);
+  assert.equal(tracked1.deliveryMode, 'punto');
+  assert.equal(tracked1.meetingPoint, 'Plaza de Armas');
+  assert.equal('deliveryAddress' in tracked1, false);
+
+  // 2. Creación pública sin referencia -> válida con costo 0
+  const parsedNoRef = validateOrderPayload({
+    customerName: 'Mario Díaz',
+    customerPhone: '947111333',
+    deliveryMode: 'punto',
+    deliveryAddress: '',
+    items: [{ productId: 'tamal-clasico', quantity: 2 }]
+  });
+  assert.equal(parsedNoRef.valid, true);
+  const order2 = await svc.createOrder(parsedNoRef.data, { tenantId: 'dona-irma', source: 'web' });
+  assert.equal(order2.deliveryAddress, '');
+  assert.equal(order2.deliveryFeeCents, 0);
+  assert.equal(toPublicTrackOrder(order2).meetingPoint, '');
+
+  // 3. Edición desde /admin: actualiza referencia y fija costo manual de envío + adelanto/saldo
+  const patch1 = validateOrderPatchPayload({
+    id: order1.id,
+    deliveryMode: 'punto',
+    deliveryAddress: 'Óvalo Musical',
+    deliveryFeeCents: 300,
+    depositCents: 400
+  });
+  assert.equal(patch1.valid, true);
+  const edited1 = await svc.updateOrderAdmin(order1.id, patch1.patch, { tenantId: 'dona-irma' });
+  assert.equal(edited1.order.deliveryAddress, 'Óvalo Musical');
+  assert.equal(edited1.order.deliveryFeeCents, 300);
+  assert.equal(edited1.order.totalCents, 800);
+  assert.equal(edited1.order.depositCents, 400);
+  assert.equal(edited1.order.remainingCents, 400);
+
+  // 4. Cambio de delivery -> punto sin tarifa manual limpia zona y reinicia deliveryFeeCents = 0
+  const orderDelivery = await svc.createOrder(
+    {
+      customerName: 'Carmen',
+      customerPhone: '947222444',
+      phoneLast4: '2444',
+      deliveryMode: 'delivery',
+      deliveryZoneId: 'centro',
+      deliveryAddress: 'Jr. Lima 100',
+      scheduledFor: 'Hoy',
+      notes: '',
+      items: [{ productId: 'tamal-clasico', quantity: 2 }]
+    },
+    { tenantId: 'dona-irma', source: 'web' }
+  );
+  assert.equal(orderDelivery.deliveryZoneLabel, 'Centro');
+  assert.equal(orderDelivery.deliveryFeeCents, 500);
+
+  const switchedToPunto = await svc.updateOrderAdmin(
+    orderDelivery.id,
+    { deliveryMode: 'punto', deliveryAddress: 'Parque Belén' },
+    { tenantId: 'dona-irma' }
+  );
+  assert.equal(switchedToPunto.order.deliveryMode, 'punto');
+  assert.equal(switchedToPunto.order.deliveryZoneLabel, '');
+  assert.equal(switchedToPunto.order.deliveryFeeCents, 0);
+  assert.equal(switchedToPunto.order.totalCents, 500);
+
+  // 5. Cambio de punto -> recojo limpia todo
+  const switchedToRecojo = await svc.updateOrderAdmin(
+    order1.id,
+    { deliveryMode: 'recojo' },
+    { tenantId: 'dona-irma' }
+  );
+  assert.equal(switchedToRecojo.order.deliveryMode, 'recojo');
+  assert.equal(switchedToRecojo.order.deliveryAddress, '');
+  assert.equal(switchedToRecojo.order.deliveryZoneLabel, '');
+  assert.equal(switchedToRecojo.order.deliveryFeeCents, 0);
 });

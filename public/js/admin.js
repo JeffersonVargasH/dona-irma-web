@@ -46,8 +46,10 @@ const openManualBtn = document.getElementById('admin-open-manual-btn');
 const pendingTray = document.getElementById('admin-pending-tray');
 const pendingTrayCount = document.getElementById('pending-tray-count');
 const pendingList = document.getElementById('admin-pending-list');
+const cleanupGhostsBtn = document.getElementById('admin-cleanup-ghosts-btn');
 const cashYapeEl = document.getElementById('cash-yape');
 const cashEfectivoEl = document.getElementById('cash-efectivo');
+const cashAdelantoEl = document.getElementById('cash-adelanto');
 const cashPendienteEl = document.getElementById('cash-pendiente');
 
 const businessForm = document.getElementById('admin-business-form');
@@ -76,7 +78,7 @@ const statusBanner = document.getElementById('admin-status-banner');
 const kpiTodayAmountEl = document.getElementById('kpi-today-amount');
 const kpiPendingUnitsEl = document.getElementById('kpi-pending-units');
 const productionTotalEl = document.getElementById('admin-production-total');
-const productionChipsEl = document.getElementById('admin-production-chips');
+const productionWindowsEl = document.getElementById('admin-production-windows');
 
 const searchInput = document.getElementById('admin-search');
 const densityButtons = document.querySelectorAll('[data-density]');
@@ -97,12 +99,40 @@ const manualCloseBtn = document.getElementById('manual-close-btn');
 const manualCancelBtn = document.getElementById('manual-cancel-btn');
 const manualModeSelect = document.getElementById('manual-mode');
 const manualDeliveryFields = document.getElementById('manual-delivery-fields');
+const manualAddressLabel = document.getElementById('manual-address-label');
+const manualAddressInput = document.getElementById('manual-address');
+const manualFeeLabel = document.getElementById('manual-fee-label');
 const manualItemsList = document.getElementById('manual-items-list');
 const manualLiveTotalEl = document.getElementById('manual-live-total');
 const manualFeeInput = document.getElementById('manual-fee');
 const manualScheduledInput = document.getElementById('manual-scheduled');
 const manualDateInput = document.getElementById('manual-date');
 const manualErrorEl = document.getElementById('manual-error');
+
+const editModal = document.getElementById('edit-order-modal');
+const editForm = document.getElementById('edit-order-form');
+const editModalTitle = document.getElementById('edit-modal-title');
+const editCloseBtn = document.getElementById('edit-close-btn');
+const editCancelBtn = document.getElementById('edit-cancel-btn');
+const editModeSelect = document.getElementById('edit-mode');
+const editDeliveryFields = document.getElementById('edit-delivery-fields');
+const editAddressLabel = document.getElementById('edit-address-label');
+const editAddressInput = document.getElementById('edit-address');
+const editFeeLabel = document.getElementById('edit-fee-label');
+const editFeeInput = document.getElementById('edit-fee');
+const editScheduledInput = document.getElementById('edit-scheduled');
+const editDateInput = document.getElementById('edit-date');
+const editItemsList = document.getElementById('edit-items-list');
+const editDepositInput = document.getElementById('edit-deposit');
+const editDeposit50Btn = document.getElementById('edit-deposit-50-btn');
+const editNotesInput = document.getElementById('edit-notes');
+const editLiveTotalEl = document.getElementById('edit-live-total');
+const editErrorEl = document.getElementById('edit-error');
+const editSubmitBtn = document.getElementById('edit-submit-btn');
+
+const EDITABLE_STATUSES = ['por_confirmar', 'nuevo', 'preparando', 'listo'];
+const STALE_PENDING_HOURS = 24;
+let editingOrder = null;
 
 let ordersState = [];
 let catalogState = [];
@@ -212,12 +242,43 @@ function copyWithButtonFeedback(text, btn) {
   });
 }
 
+function getDeliveryModeLabel(mode) {
+  if (mode === 'delivery') return 'Delivery';
+  if (mode === 'punto') return 'Otro punto';
+  return 'Recojo';
+}
+
 function buildOrderWhatsAppUrl(order) {
   const trackingUrl = window.location.origin + '/seguimiento?t=' + order.trackingToken;
   const statusLabel = STATUS_LABELS[order.status] || order.status;
-  const msg = 'Hola ' + order.customerName + ', te escribimos de Doña Irma sobre tu pedido ' +
-    order.orderCode + ' (' + statusLabel + '). Total: ' + formatSoles(order.totalCents) +
-    '. Sigue tu pedido aquí: ' + trackingUrl;
+  let deliveryInfo = '';
+
+  if (order.deliveryMode === 'delivery') {
+    deliveryInfo = order.deliveryAddress
+      ? ' · Delivery: ' + order.deliveryAddress
+      : ' · Modalidad: Delivery';
+  } else if (order.deliveryMode === 'punto') {
+    deliveryInfo = order.deliveryAddress
+      ? ' · Punto de entrega a coordinar: ' + order.deliveryAddress
+      : ' · Punto de entrega: a coordinar';
+  } else {
+    deliveryInfo = ' · Recojo frente a MegaPlaza';
+  }
+
+  let statusIntro = 'te escribimos de Doña Irma sobre tu pedido ' + order.orderCode + ' (' + statusLabel + ').';
+  if (order.status === 'listo') {
+    if (order.deliveryMode === 'punto') {
+      statusIntro = 'tu pedido ' + order.orderCode + ' ya está listo para coordinar la entrega' +
+        (order.deliveryAddress ? ' (' + order.deliveryAddress + ')' : '') + '.';
+    } else if (order.deliveryMode === 'delivery') {
+      statusIntro = 'tu pedido ' + order.orderCode + ' está listo / en camino por delivery.';
+    } else {
+      statusIntro = 'tu pedido ' + order.orderCode + ' ya está listo para recoger frente a MegaPlaza.';
+    }
+  }
+
+  const msg = 'Hola ' + order.customerName + ', ' + statusIntro + ' Total: ' + formatSoles(order.totalCents) +
+    deliveryInfo + '. Sigue tu pedido aquí: ' + trackingUrl;
   return {
     trackingUrl,
     waUrl: buildWhatsAppUrl(toWhatsAppPhone(order.customerPhone), msg)
@@ -305,19 +366,44 @@ function renderSummaryHeader() {
     productionTotalEl.textContent = summary.pendingOrdersCount + ' pedidos · ' + summary.pendingUnitsTotal + ' und.';
   }
 
-  if (productionChipsEl) {
-    productionChipsEl.textContent = '';
-    if (summary.productCounts.size === 0) {
+  if (productionWindowsEl) {
+    productionWindowsEl.textContent = '';
+    const windowList = summary.windows
+      ? [summary.windows.hoy, summary.windows.manana, summary.windows.proximos]
+      : [];
+    const activeWindows = windowList.filter(function (w) { return w && w.ordersCount > 0; });
+
+    if (activeWindows.length === 0) {
       const empty = document.createElement('span');
       empty.className = 'admin-prod-empty';
-      empty.textContent = 'Sin unidades pendientes por preparar.';
-      productionChipsEl.appendChild(empty);
+      empty.textContent = 'Sin unidades confirmadas o en preparación por ahora.';
+      productionWindowsEl.appendChild(empty);
     } else {
-      summary.productCounts.forEach(function (qty, name) {
-        const chip = document.createElement('span');
-        chip.className = 'admin-prod-chip';
-        chip.textContent = qty + ' ' + name;
-        productionChipsEl.appendChild(chip);
+      activeWindows.forEach(function (win) {
+        const card = document.createElement('div');
+        card.className = 'admin-prod-window admin-prod-window-' + win.key;
+
+        const head = document.createElement('div');
+        head.className = 'admin-prod-window-head';
+        const title = document.createElement('strong');
+        title.textContent = win.label;
+        const meta = document.createElement('span');
+        meta.textContent = win.ordersCount + ' ped. · ' + win.unitsTotal + ' und.';
+        head.appendChild(title);
+        head.appendChild(meta);
+
+        const chips = document.createElement('div');
+        chips.className = 'admin-production-chips';
+        win.productCounts.forEach(function (qty, name) {
+          const chip = document.createElement('span');
+          chip.className = 'admin-prod-chip';
+          chip.textContent = qty + '× ' + name;
+          chips.appendChild(chip);
+        });
+
+        card.appendChild(head);
+        card.appendChild(chips);
+        productionWindowsEl.appendChild(card);
       });
     }
   }
@@ -325,6 +411,7 @@ function renderSummaryHeader() {
   const todayIso = toLocalIsoDate();
   let yapeCents = 0;
   let cashCents = 0;
+  let adelantoCents = 0;
   let pendingCents = 0;
   ordersState.forEach(function (order) {
     if (!order || order.status === 'cancelado') return;
@@ -332,13 +419,26 @@ function renderSummaryHeader() {
     if (Number.isNaN(orderDate.getTime()) || toLocalIsoDate(orderDate) !== todayIso) return;
     const total = Number(order.totalCents || 0);
     const pay = order.paymentStatus || 'pendiente';
-    if (pay === 'yape_plin') yapeCents += total;
-    else if (pay === 'efectivo') cashCents += total;
-    else pendingCents += total;
+    const hasDeposit = order.depositCents !== undefined && order.depositCents !== null;
+    const deposit = hasDeposit
+      ? Math.min(total, Math.max(0, Number(order.depositCents || 0)))
+      : (pay === 'yape_plin' || pay === 'efectivo' ? total : 0);
+
+    if (pay === 'yape_plin') {
+      yapeCents += total;
+    } else if (pay === 'efectivo') {
+      cashCents += total;
+    } else if (pay === 'parcial' || (deposit > 0 && deposit < total)) {
+      adelantoCents += deposit;
+      pendingCents += Math.max(0, total - deposit);
+    } else {
+      pendingCents += total;
+    }
   });
 
   if (cashYapeEl) cashYapeEl.textContent = formatSoles(yapeCents);
   if (cashEfectivoEl) cashEfectivoEl.textContent = formatSoles(cashCents);
+  if (cashAdelantoEl) cashAdelantoEl.textContent = formatSoles(adelantoCents);
   if (cashPendienteEl) cashPendienteEl.textContent = formatSoles(pendingCents);
 }
 
@@ -349,10 +449,14 @@ function buildPriorityBadges(order, priority) {
     order.status !== 'entregado' &&
     order.status !== 'cancelado';
 
-  if (!eventFlag && !needsDeliveryFee) return null;
-
   const badgesRow = document.createElement('div');
   badgesRow.className = 'order-badges-row';
+
+  const modeBadge = document.createElement('span');
+  const modeKey = order.deliveryMode === 'delivery' ? 'delivery' : (order.deliveryMode === 'punto' ? 'punto' : 'recojo');
+  modeBadge.className = 'order-flag order-mode-pill order-mode-' + modeKey;
+  modeBadge.textContent = getDeliveryModeLabel(order.deliveryMode);
+  badgesRow.appendChild(modeBadge);
 
   if (eventFlag) {
     const evBadge = document.createElement('span');
@@ -433,13 +537,23 @@ function buildOrderCard(order) {
 
   const links = buildOrderWhatsAppUrl(order);
   const nextCfg = NEXT_STATUS[order.status];
+  const isEditable = EDITABLE_STATUSES.includes(order.status);
+  const totalCents = Number(order.totalCents || 0);
+  const depositCents = order.depositCents !== undefined && order.depositCents !== null
+    ? Math.min(totalCents, Math.max(0, Number(order.depositCents || 0)))
+    : (order.paymentStatus === 'yape_plin' || order.paymentStatus === 'efectivo' ? totalCents : 0);
+  const remainingCents = Math.max(0, totalCents - depositCents);
 
   if (compact) {
     const compactSummary = document.createElement('div');
     compactSummary.className = 'order-compact-summary';
+    const balanceText = remainingCents === 0 && totalCents > 0
+      ? 'Pagado ✓'
+      : 'Resta ' + formatSoles(remainingCents);
     compactSummary.textContent = order.totalUnits + ' und. · ' +
-      (order.deliveryMode === 'delivery' ? 'Delivery' : 'Recojo') +
-      ' · ' + formatSoles(order.totalCents) + ' · ' + (order.scheduledFor || 'Hoy');
+      getDeliveryModeLabel(order.deliveryMode) +
+      (order.deliveryMode === 'punto' && order.deliveryAddress ? ' (' + order.deliveryAddress + ')' : '') +
+      ' · Total ' + formatSoles(totalCents) + ' · Adel. ' + formatSoles(depositCents) + ' · ' + balanceText;
     card.appendChild(compactSummary);
 
     if (order.status !== 'entregado' && order.status !== 'cancelado') {
@@ -455,6 +569,17 @@ function buildOrderCard(order) {
           patchOrder(order.id, { status: nextCfg.next });
         });
         compactActions.appendChild(quickNextBtn);
+      }
+
+      if (isEditable) {
+        const quickEditBtn = document.createElement('button');
+        quickEditBtn.type = 'button';
+        quickEditBtn.className = 'btn btn-outline-card btn-sm';
+        quickEditBtn.textContent = 'Editar';
+        quickEditBtn.addEventListener('click', function () {
+          openEditOrderModal(order);
+        });
+        compactActions.appendChild(quickEditBtn);
       }
 
       const quickWaLink = document.createElement('a');
@@ -480,7 +605,7 @@ function buildOrderCard(order) {
   metaEl.appendChild(phoneLink);
 
   const modeText = document.createTextNode(
-    ' · ' + (order.deliveryMode === 'delivery' ? 'Delivery' : 'Recojo') + ' · Para: ' + order.scheduledFor
+    ' · ' + getDeliveryModeLabel(order.deliveryMode) + ' · Para: ' + order.scheduledFor
   );
   metaEl.appendChild(modeText);
   card.appendChild(metaEl);
@@ -489,6 +614,13 @@ function buildOrderCard(order) {
     const addrEl = document.createElement('div');
     addrEl.className = 'order-meta';
     addrEl.textContent = 'Dirección: ' + order.deliveryAddress;
+    card.appendChild(addrEl);
+  } else if (order.deliveryMode === 'punto') {
+    const addrEl = document.createElement('div');
+    addrEl.className = 'order-meta';
+    addrEl.textContent = order.deliveryAddress
+      ? 'Punto a coordinar: ' + order.deliveryAddress
+      : 'Punto a coordinar por WhatsApp';
     card.appendChild(addrEl);
   }
 
@@ -518,14 +650,14 @@ function buildOrderCard(order) {
     card.appendChild(noteEl);
   }
 
-  if (order.deliveryMode === 'delivery') {
+  if (order.deliveryMode === 'delivery' || order.deliveryMode === 'punto') {
     const feeForm = document.createElement('form');
     feeForm.className = 'order-fee-form';
 
     const feeLabel = document.createElement('label');
     const feeInputId = 'fee-' + order.id;
     feeLabel.setAttribute('for', feeInputId);
-    feeLabel.textContent = 'Delivery S/';
+    feeLabel.textContent = order.deliveryMode === 'punto' ? 'Envío S/' : 'Delivery S/';
 
     const feeInput = document.createElement('input');
     feeInput.type = 'number';
@@ -555,18 +687,73 @@ function buildOrderCard(order) {
     card.appendChild(feeForm);
   }
 
-  const moneyRow = document.createElement('div');
-  moneyRow.className = 'order-money-row';
+  const moneyStrip = document.createElement('div');
+  moneyStrip.className = 'order-money-strip';
 
-  const unitsSpan = document.createElement('span');
-  unitsSpan.textContent = order.totalUnits + ' und. · Sub ' + formatSoles(order.subtotalCents);
+  const totalCell = document.createElement('div');
+  totalCell.className = 'order-money-cell';
+  totalCell.innerHTML = '<span>Total (' + order.totalUnits + ' und.)</span><strong>' + formatSoles(totalCents) + '</strong>';
 
-  const totalSpan = document.createElement('span');
-  totalSpan.textContent = 'Total ' + formatSoles(order.totalCents);
+  const depCell = document.createElement('div');
+  depCell.className = 'order-money-cell';
+  depCell.innerHTML = '<span>Adelanto</span><strong>' + formatSoles(depositCents) + '</strong>';
 
-  moneyRow.appendChild(unitsSpan);
-  moneyRow.appendChild(totalSpan);
-  card.appendChild(moneyRow);
+  const remCell = document.createElement('div');
+  remCell.className = 'order-money-cell ' + (remainingCents === 0 ? 'is-paid' : 'is-due');
+  remCell.innerHTML = '<span>Resta</span><strong>' + (remainingCents === 0 ? 'Pagado ✓' : formatSoles(remainingCents)) + '</strong>';
+
+  moneyStrip.appendChild(totalCell);
+  moneyStrip.appendChild(depCell);
+  moneyStrip.appendChild(remCell);
+  card.appendChild(moneyStrip);
+
+  if (isEditable) {
+    const depForm = document.createElement('form');
+    depForm.className = 'order-fee-form order-deposit-form';
+
+    const depLabel = document.createElement('label');
+    const depInputId = 'dep-' + order.id;
+    depLabel.setAttribute('for', depInputId);
+    depLabel.textContent = 'Adelanto S/';
+
+    const depInput = document.createElement('input');
+    depInput.type = 'number';
+    depInput.id = depInputId;
+    depInput.className = 'order-fee-input';
+    depInput.step = '0.50';
+    depInput.min = '0';
+    depInput.max = (totalCents / 100).toFixed(2);
+    depInput.value = (depositCents / 100).toFixed(2);
+
+    const depSaveBtn = document.createElement('button');
+    depSaveBtn.type = 'submit';
+    depSaveBtn.className = 'btn btn-outline-card btn-sm';
+    depSaveBtn.textContent = 'Guardar';
+
+    const depHalfBtn = document.createElement('button');
+    depHalfBtn.type = 'button';
+    depHalfBtn.className = 'btn btn-outline-card btn-sm';
+    depHalfBtn.textContent = '50%';
+    depHalfBtn.title = 'Registrar adelanto del 50%';
+    depHalfBtn.addEventListener('click', function () {
+      const halfCents = Math.round(totalCents / 2);
+      patchOrder(order.id, { depositCents: halfCents });
+    });
+
+    depForm.appendChild(depLabel);
+    depForm.appendChild(depInput);
+    depForm.appendChild(depSaveBtn);
+    depForm.appendChild(depHalfBtn);
+
+    depForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const val = parseFloat(depInput.value);
+      if (isNaN(val) || val < 0) return;
+      patchOrder(order.id, { depositCents: Math.round(val * 100) });
+    });
+
+    card.appendChild(depForm);
+  }
 
   const actionsWrap = document.createElement('div');
   actionsWrap.className = 'order-actions';
@@ -584,6 +771,17 @@ function buildOrderCard(order) {
 
   const secRow = document.createElement('div');
   secRow.className = 'order-actions-secondary';
+
+  if (isEditable) {
+    const editOrderBtn = document.createElement('button');
+    editOrderBtn.type = 'button';
+    editOrderBtn.className = 'btn btn-outline-card btn-sm';
+    editOrderBtn.textContent = 'Editar';
+    editOrderBtn.addEventListener('click', function () {
+      openEditOrderModal(order);
+    });
+    secRow.appendChild(editOrderBtn);
+  }
 
   const waClientLink = document.createElement('a');
   waClientLink.className = 'btn btn-terracotta btn-sm';
@@ -633,6 +831,16 @@ function buildOrderCard(order) {
     paymentSelect.appendChild(opt);
   });
   paymentSelect.addEventListener('change', function () {
+    if (paymentSelect.value === 'parcial' && depositCents <= 0) {
+      paymentSelect.value = order.paymentStatus || 'pendiente';
+      if (isEditable) {
+        openEditOrderModal(order);
+        if (editDepositInput) {
+          editDepositInput.focus();
+        }
+      }
+      return;
+    }
     patchOrder(order.id, { paymentStatus: paymentSelect.value });
   });
 
@@ -651,7 +859,21 @@ function renderPendingTray(pendingOrders) {
   pendingList.textContent = '';
   pendingTrayCount.textContent = String(pendingOrders.length);
   pendingTray.hidden = pendingOrders.length === 0;
-  if (pendingOrders.length === 0) return;
+  if (pendingOrders.length === 0) {
+    if (cleanupGhostsBtn) cleanupGhostsBtn.hidden = true;
+    return;
+  }
+
+  const cutoffMs = Date.now() - STALE_PENDING_HOURS * 3600 * 1000;
+  const staleCount = pendingOrders.filter(function (o) {
+    const ts = new Date(o.createdAt).getTime();
+    return !Number.isNaN(ts) && ts <= cutoffMs;
+  }).length;
+
+  if (cleanupGhostsBtn) {
+    cleanupGhostsBtn.hidden = staleCount === 0;
+    cleanupGhostsBtn.textContent = 'Limpiar antiguos +24h (' + staleCount + ')';
+  }
 
   pendingOrders.forEach(function (order) {
     const row = document.createElement('article');
@@ -672,7 +894,13 @@ function renderPendingTray(pendingOrders) {
     const itemsSummary = document.createElement('p');
     itemsSummary.className = 'pending-order-items';
     const itemsText = (order.items || []).map(function (i) { return i.quantity + '× ' + i.productNameSnapshot; }).join(', ');
-    itemsSummary.textContent = itemsText + (order.deliveryMode === 'delivery' ? ' · Delivery: ' + (order.deliveryAddress || 'Por coordinar') : ' · Recojo en tienda');
+    let modeSummary = ' · Recojo en tienda';
+    if (order.deliveryMode === 'delivery') {
+      modeSummary = ' · Delivery: ' + (order.deliveryAddress || 'Por coordinar');
+    } else if (order.deliveryMode === 'punto') {
+      modeSummary = ' · Otro punto: ' + (order.deliveryAddress || 'A coordinar');
+    }
+    itemsSummary.textContent = itemsText + modeSummary;
 
     info.appendChild(title);
     info.appendChild(itemsSummary);
@@ -698,19 +926,32 @@ function renderPendingTray(pendingOrders) {
       window.open(links.waUrl, '_blank', 'noopener,noreferrer');
     });
 
-    const rejectBtn = document.createElement('button');
-    rejectBtn.type = 'button';
-    rejectBtn.className = 'btn btn-outline-card btn-sm';
-    rejectBtn.textContent = 'Rechazar';
-    rejectBtn.addEventListener('click', function () {
-      if (window.confirm('¿Rechazar y cancelar el pedido ' + order.orderCode + '?')) {
-        patchOrder(order.id, { status: 'cancelado' });
+    const discardBtn = document.createElement('button');
+    discardBtn.type = 'button';
+    discardBtn.className = 'btn btn-outline-card btn-sm';
+    discardBtn.textContent = 'Descartar';
+    discardBtn.addEventListener('click', async function () {
+      if (!window.confirm('¿Descartar el pedido sin confirmar ' + order.orderCode + '? Se eliminará de la bandeja y no pasará a cocina.')) {
+        return;
+      }
+      clearBanners();
+      try {
+        const res = await adminApi.cleanupStalePending({ id: order.id });
+        ordersState = ordersState.filter(function (o) { return o.id !== order.id; });
+        renderKanban();
+        showBanner(statusBanner, 'Pedido fantasma ' + order.orderCode + ' descartado (' + (res.deletedCount || 1) + ').');
+      } catch (err) {
+        if (err.unauthorized) {
+          setAuthenticatedUI(false, { expired: true });
+          return;
+        }
+        showBanner(errorBanner, err.message || 'No se pudo descartar el pedido.');
       }
     });
 
     actions.appendChild(confirmBtn);
     actions.appendChild(confirmWaBtn);
-    actions.appendChild(rejectBtn);
+    actions.appendChild(discardBtn);
 
     row.appendChild(info);
     row.appendChild(actions);
@@ -1007,14 +1248,14 @@ function updateManualLiveTotal() {
     }
   });
 
-  const isDelivery = manualModeSelect && manualModeSelect.value === 'delivery';
+  const hasShipping = manualModeSelect && (manualModeSelect.value === 'delivery' || manualModeSelect.value === 'punto');
   const feeFloat = manualFeeInput ? parseFloat(manualFeeInput.value || '0') : 0;
-  const feeCents = isDelivery && !isNaN(feeFloat) && feeFloat > 0 ? Math.round(feeFloat * 100) : 0;
+  const feeCents = hasShipping && !isNaN(feeFloat) && feeFloat > 0 ? Math.round(feeFloat * 100) : 0;
   const finalCents = productsCents + feeCents;
 
-  if (isDelivery && feeCents > 0) {
+  if (hasShipping && feeCents > 0) {
     manualLiveTotalEl.textContent = 'Total: ' + totalUnits + ' und. · Productos ' +
-      formatSoles(productsCents) + ' + Delivery ' + formatSoles(feeCents) + ' = ' + formatSoles(finalCents);
+      formatSoles(productsCents) + ' + Envío ' + formatSoles(feeCents) + ' = ' + formatSoles(finalCents);
   } else {
     manualLiveTotalEl.textContent = 'Total: ' + totalUnits + ' und. · Productos ' + formatSoles(productsCents);
   }
@@ -1059,14 +1300,161 @@ async function patchOrder(orderId, patch) {
       return o.id === orderId ? data.order : o;
     });
     renderKanban();
-    showBanner(statusBanner, 'Pedido ' + data.order.orderCode + ' actualizado.');
+    if (data.meta && data.meta.depositAdjusted) {
+      showBanner(
+        statusBanner,
+        'Pedido ' + data.order.orderCode + ' actualizado. Aviso: el total bajó, por lo que el adelanto se ajustó a ' +
+          formatSoles(data.order.depositCents) + ' (diferencia a devolver/ajustar: ' +
+          formatSoles(data.meta.depositExcessCents) + ').'
+      );
+    } else {
+      showBanner(statusBanner, 'Pedido ' + data.order.orderCode + ' actualizado.');
+    }
+    return data;
   } catch (err) {
     if (err.unauthorized) {
       setAuthenticatedUI(false, { expired: true });
-      return;
+      return null;
     }
     showBanner(errorBanner, err.message || 'No se pudo actualizar el pedido.');
+    return null;
   }
+}
+
+function getEditLiveTotals() {
+  if (!editItemsList) return { totalUnits: 0, productsCents: 0, feeCents: 0, totalCents: 0, depositCents: 0 };
+  let totalUnits = 0;
+  let productsCents = 0;
+
+  editItemsList.querySelectorAll('[data-edit-product]').forEach(function (input) {
+    const qty = parseInt(input.value, 10);
+    const unitCents = Number(input.getAttribute('data-unit-price') || 0);
+    if (!isNaN(qty) && qty > 0) {
+      totalUnits += qty;
+      productsCents += qty * unitCents;
+    }
+  });
+
+  const hasShipping = editModeSelect && (editModeSelect.value === 'delivery' || editModeSelect.value === 'punto');
+  const feeFloat = editFeeInput ? parseFloat(editFeeInput.value || '0') : 0;
+  const feeCents = hasShipping && !isNaN(feeFloat) && feeFloat > 0 ? Math.round(feeFloat * 100) : 0;
+  const totalCents = productsCents + feeCents;
+  const depFloat = editDepositInput ? parseFloat(editDepositInput.value || '0') : 0;
+  const rawDepositCents = !isNaN(depFloat) && depFloat >= 0 ? Math.round(depFloat * 100) : 0;
+
+  return { totalUnits, productsCents, feeCents, totalCents, depositCents: rawDepositCents };
+}
+
+function updateEditLiveTotal() {
+  if (!editLiveTotalEl) return;
+  const t = getEditLiveTotals();
+  const clampedDep = Math.min(t.depositCents, t.totalCents);
+  const remaining = Math.max(0, t.totalCents - clampedDep);
+  let text = t.totalUnits + ' und. · Total: ' + formatSoles(t.totalCents) +
+    ' · Adelanto: ' + formatSoles(clampedDep) + ' · Resta: ' + formatSoles(remaining);
+  if (t.depositCents > t.totalCents) {
+    text += ' (se ajustará exceso de ' + formatSoles(t.depositCents - t.totalCents) + ')';
+  }
+  editLiveTotalEl.textContent = text;
+}
+
+function closeEditOrderModal() {
+  if (!editModal || editModal.hidden) return;
+  editModal.hidden = true;
+  editingOrder = null;
+}
+
+function syncModeModalFields(mode, fieldsEl, addressLabelEl, addressInputEl, feeLabelEl) {
+  if (fieldsEl) fieldsEl.hidden = mode === 'recojo';
+  if (addressLabelEl && addressInputEl) {
+    if (mode === 'punto') {
+      addressLabelEl.textContent = 'Punto de encuentro / ref. (opcional)';
+      addressInputEl.placeholder = 'Ej. Plaza de Armas, Óvalo (opcional)';
+    } else {
+      addressLabelEl.textContent = 'Dirección / referencia';
+      addressInputEl.placeholder = 'Ej. Jr. Lima 200';
+    }
+  }
+  if (feeLabelEl) {
+    feeLabelEl.textContent = mode === 'punto' ? 'Costo envío opcional (S/)' : 'Costo delivery (S/)';
+  }
+}
+
+function openEditOrderModal(order) {
+  if (!editModal || !editItemsList) return;
+  editingOrder = order;
+  if (editErrorEl) editErrorEl.hidden = true;
+  if (editModalTitle) editModalTitle.textContent = 'Editar pedido ' + order.orderCode;
+  const modeVal = order.deliveryMode === 'delivery' ? 'delivery' : (order.deliveryMode === 'punto' ? 'punto' : 'recojo');
+  if (editModeSelect) editModeSelect.value = modeVal;
+  syncModeModalFields(modeVal, editDeliveryFields, editAddressLabel, editAddressInput, editFeeLabel);
+  if (editAddressInput) editAddressInput.value = order.deliveryAddress || '';
+  if (editFeeInput) editFeeInput.value = ((Number(order.deliveryFeeCents || 0)) / 100).toFixed(2);
+  if (editScheduledInput) editScheduledInput.value = order.scheduledFor || 'Hoy';
+  if (editDateInput) {
+    editDateInput.min = toLocalIsoDate();
+    editDateInput.value = /^\d{4}-\d{2}-\d{2}$/.test(order.scheduledFor || '') ? order.scheduledFor : '';
+  }
+  if (editNotesInput) editNotesInput.value = order.notes || '';
+  if (editDepositInput) {
+    const dep = Number(order.depositCents || 0);
+    editDepositInput.value = (dep / 100).toFixed(2);
+  }
+
+  const qtyById = new Map();
+  (order.items || []).forEach(function (it) {
+    if (it.productId) {
+      qtyById.set(it.productId, (qtyById.get(it.productId) || 0) + Number(it.quantity || 0));
+    }
+  });
+
+  const combinedProducts = catalogState.map(function (p) {
+    return {
+      id: p.id,
+      name: p.name + (p.available ? '' : ' (Pausado)'),
+      unitPriceCents: p.unitPriceCents
+    };
+  });
+  const knownIds = new Set(combinedProducts.map(function (p) { return p.id; }));
+  (order.items || []).forEach(function (it) {
+    if (it.productId && !knownIds.has(it.productId)) {
+      knownIds.add(it.productId);
+      combinedProducts.push({
+        id: it.productId,
+        name: it.productNameSnapshot + ' (Histórico)',
+        unitPriceCents: Number(it.unitPriceCents || 0)
+      });
+    }
+  });
+
+  editItemsList.textContent = '';
+  combinedProducts.forEach(function (prod) {
+    const row = document.createElement('div');
+    row.className = 'manual-item-row';
+
+    const label = document.createElement('label');
+    const inputId = 'edit-qty-' + prod.id;
+    label.setAttribute('for', inputId);
+    label.textContent = prod.name + ' (' + formatSoles(prod.unitPriceCents) + ')';
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.id = inputId;
+    input.className = 'form-input';
+    input.min = '0';
+    input.max = '500';
+    input.value = String(qtyById.get(prod.id) || 0);
+    input.setAttribute('data-edit-product', prod.id);
+    input.setAttribute('data-unit-price', String(prod.unitPriceCents));
+    input.addEventListener('input', updateEditLiveTotal);
+
+    row.appendChild(label);
+    row.appendChild(input);
+    editItemsList.appendChild(row);
+  });
+
+  updateEditLiveTotal();
+  editModal.hidden = false;
 }
 
 function syncNewProductCategoriesSelect() {
@@ -1505,6 +1893,9 @@ if (openManualBtn) {
   openManualBtn.addEventListener('click', function () {
     manualErrorEl.hidden = true;
     manualModal.hidden = false;
+    if (manualModeSelect) {
+      syncModeModalFields(manualModeSelect.value, manualDeliveryFields, manualAddressLabel, manualAddressInput, manualFeeLabel);
+    }
     if (manualDateInput) manualDateInput.min = toLocalIsoDate();
     updateManualLiveTotal();
     document.getElementById('manual-name').focus();
@@ -1523,14 +1914,15 @@ if (manualModal) {
 }
 
 document.addEventListener('keydown', function (event) {
-  if (event.key === 'Escape' && manualModal && !manualModal.hidden) {
-    closeManualModal();
+  if (event.key === 'Escape') {
+    if (manualModal && !manualModal.hidden) closeManualModal();
+    if (editModal && !editModal.hidden) closeEditOrderModal();
   }
 });
 
 if (manualModeSelect) {
   manualModeSelect.addEventListener('change', function () {
-    manualDeliveryFields.hidden = manualModeSelect.value !== 'delivery';
+    syncModeModalFields(manualModeSelect.value, manualDeliveryFields, manualAddressLabel, manualAddressInput, manualFeeLabel);
     updateManualLiveTotal();
   });
 }
@@ -1601,13 +1993,14 @@ if (manualForm) {
     }
 
     const feeVal = parseFloat((manualFeeInput && manualFeeInput.value) || '0');
+    const manualMode = manualModeSelect.value;
     const payload = {
       customerName: document.getElementById('manual-name').value,
       customerPhone: document.getElementById('manual-phone').value,
-      deliveryMode: manualModeSelect.value,
+      deliveryMode: manualMode,
       deliveryAddress: document.getElementById('manual-address').value,
       scheduledFor: manualScheduledInput ? manualScheduledInput.value : 'Hoy',
-      deliveryFeeCents: manualModeSelect.value === 'delivery' && !isNaN(feeVal) ? Math.round(feeVal * 100) : 0,
+      deliveryFeeCents: (manualMode === 'delivery' || manualMode === 'punto') && !isNaN(feeVal) ? Math.round(feeVal * 100) : 0,
       notes: document.getElementById('manual-notes').value,
       items
     };
@@ -1628,6 +2021,133 @@ if (manualForm) {
       }
       manualErrorEl.textContent = err.message || 'No se pudo guardar el pedido manual.';
       manualErrorEl.hidden = false;
+    }
+  });
+}
+
+if (cleanupGhostsBtn) {
+  cleanupGhostsBtn.addEventListener('click', async function () {
+    const cutoffMs = Date.now() - STALE_PENDING_HOURS * 3600 * 1000;
+    const staleCount = ordersState.filter(function (o) {
+      if (o.status !== 'por_confirmar') return false;
+      const ts = new Date(o.createdAt).getTime();
+      return !Number.isNaN(ts) && ts <= cutoffMs;
+    }).length;
+    if (staleCount === 0) return;
+
+    if (!window.confirm('¿Eliminar ' + staleCount + ' pedido(s) sin confirmar de hace más de 24 horas? Los pedidos confirmados y recientes no se tocarán.')) {
+      return;
+    }
+
+    clearBanners();
+    try {
+      const res = await adminApi.cleanupStalePending({ olderThanHours: STALE_PENDING_HOURS });
+      await loadDashboardData();
+      showBanner(statusBanner, 'Se eliminaron ' + (res.deletedCount || 0) + ' pedido(s) fantasma antiguos.');
+    } catch (err) {
+      if (err.unauthorized) {
+        setAuthenticatedUI(false, { expired: true });
+        return;
+      }
+      showBanner(errorBanner, err.message || 'No se pudieron limpiar los pedidos antiguos.');
+    }
+  });
+}
+
+if (editCloseBtn) editCloseBtn.addEventListener('click', closeEditOrderModal);
+if (editCancelBtn) editCancelBtn.addEventListener('click', closeEditOrderModal);
+if (editModal) {
+  editModal.addEventListener('click', function (event) {
+    if (event.target === editModal) closeEditOrderModal();
+  });
+}
+if (editModeSelect) {
+  editModeSelect.addEventListener('change', function () {
+    const nextMode = editModeSelect.value;
+    if (nextMode === 'punto' && editingOrder && editingOrder.deliveryMode === 'delivery' && editFeeInput) {
+      editFeeInput.value = '0.00';
+    }
+    syncModeModalFields(nextMode, editDeliveryFields, editAddressLabel, editAddressInput, editFeeLabel);
+    updateEditLiveTotal();
+  });
+}
+if (editFeeInput) editFeeInput.addEventListener('input', updateEditLiveTotal);
+if (editDepositInput) editDepositInput.addEventListener('input', updateEditLiveTotal);
+if (editDateInput && editScheduledInput) {
+  editDateInput.addEventListener('change', function () {
+    if (editDateInput.value) editScheduledInput.value = editDateInput.value;
+  });
+}
+if (editDeposit50Btn && editDepositInput) {
+  editDeposit50Btn.addEventListener('click', function () {
+    const t = getEditLiveTotals();
+    editDepositInput.value = ((Math.round(t.totalCents / 2)) / 100).toFixed(2);
+    updateEditLiveTotal();
+  });
+}
+if (editForm) {
+  editForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (!editingOrder) return;
+    if (editErrorEl) editErrorEl.hidden = true;
+
+    const items = [];
+    editItemsList.querySelectorAll('[data-edit-product]').forEach(function (input) {
+      const qty = parseInt(input.value, 10);
+      if (!isNaN(qty) && qty > 0) {
+        items.push({ productId: input.getAttribute('data-edit-product'), quantity: qty });
+      }
+    });
+
+    if (items.length === 0) {
+      editErrorEl.textContent = 'El pedido debe tener al menos 1 unidad.';
+      editErrorEl.hidden = false;
+      return;
+    }
+
+    const mode = editModeSelect ? editModeSelect.value : 'recojo';
+    const address = editAddressInput ? editAddressInput.value.trim() : '';
+    if (mode === 'delivery' && address.length < 3) {
+      editErrorEl.textContent = 'Para delivery indica la dirección o referencia.';
+      editErrorEl.hidden = false;
+      return;
+    }
+
+    const t = getEditLiveTotals();
+    const prevDeposit = Number(editingOrder.depositCents || 0);
+    const depositValChanged = Math.abs(t.depositCents - prevDeposit) > 0;
+    const payload = {
+      items,
+      deliveryMode: mode,
+      deliveryAddress: (mode === 'delivery' || mode === 'punto') ? address : '',
+      deliveryFeeCents: (mode === 'delivery' || mode === 'punto') ? t.feeCents : 0,
+      scheduledFor: editScheduledInput ? editScheduledInput.value.trim() || 'Hoy' : 'Hoy',
+      notes: editNotesInput ? editNotesInput.value.trim() : ''
+    };
+
+    if (depositValChanged) {
+      if (t.depositCents > t.totalCents) {
+        editErrorEl.textContent = 'El adelanto no puede superar el total del pedido (' + formatSoles(t.totalCents) + ').';
+        editErrorEl.hidden = false;
+        return;
+      }
+      payload.depositCents = t.depositCents;
+    }
+
+    if (editSubmitBtn) {
+      editSubmitBtn.disabled = true;
+      editSubmitBtn.textContent = 'Guardando...';
+    }
+    try {
+      const res = await patchOrder(editingOrder.id, payload);
+      if (res && res.order) {
+        closeEditOrderModal();
+      }
+    } finally {
+      if (editSubmitBtn) {
+        editSubmitBtn.disabled = false;
+        editSubmitBtn.textContent = 'Guardar cambios';
+      }
     }
   });
 }

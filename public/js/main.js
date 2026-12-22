@@ -3,6 +3,8 @@ import {
   buildWhatsAppUrl,
   copyToClipboard,
   formatSoles,
+  readRecentOrders,
+  saveRecentOrder,
   toLocalIsoDate
 } from './shared/formatters.js';
 
@@ -75,11 +77,10 @@ function initWhatsAppLinks() {
 }
 
   function initQuickOrderBuilder() {
-    const LAST_ORDER_KEY = 'di_last_order';
     const CUSTOMER_PROFILE_KEY = 'di_customer_profile';
     const builder = document.getElementById('armar-pedido');
     const lastOrderBanner = document.getElementById('qo-last-order-banner');
-    const lastOrderLink = document.getElementById('qo-last-order-link');
+    const recentOrdersList = document.getElementById('qo-recent-orders-list');
     const catalogList = document.getElementById('qo-catalog-list');
     const presetEventBtn = document.getElementById('qo-preset-event');
     const clearAllBtn = document.getElementById('qo-clear-all');
@@ -98,6 +99,8 @@ function initWhatsAppLinks() {
     const datePickerInput = document.getElementById('qo-date-picker');
     const dateInput = document.getElementById('qo-date');
     const addressWrap = document.getElementById('qo-address-wrap');
+    const addressLabelEl = document.getElementById('qo-address-label');
+    const deliveryHintEl = document.getElementById('qo-delivery-hint');
     const zoneWrap = document.getElementById('qo-zone-wrap');
     const zoneSelect = document.getElementById('qo-delivery-zone');
     const paymentInfoEl = document.getElementById('qo-payment-info');
@@ -185,24 +188,31 @@ function initWhatsAppLinks() {
     }
 
     function refreshLastOrderBanner() {
-      if (!lastOrderBanner || !lastOrderLink) return;
-      try {
-        const raw = window.localStorage.getItem(LAST_ORDER_KEY);
-        if (!raw) {
-          lastOrderBanner.hidden = true;
-          return;
-        }
-        const saved = JSON.parse(raw);
-        if (saved && saved.orderCode && saved.trackingPath) {
-          lastOrderLink.href = saved.trackingPath;
-          lastOrderLink.textContent = 'Ver mi último pedido (' + saved.orderCode + ') →';
-          lastOrderBanner.hidden = false;
-        } else {
-          lastOrderBanner.hidden = true;
-        }
-      } catch {
+      if (!lastOrderBanner || !recentOrdersList) return;
+      const recent = readRecentOrders();
+      recentOrdersList.textContent = '';
+
+      if (recent.length === 0) {
         lastOrderBanner.hidden = true;
+        return;
       }
+
+      recent.forEach(function (entry) {
+        const a = document.createElement('a');
+        a.className = 'recent-order-pill';
+        a.href = entry.trackingPath;
+        const details = [];
+        if (entry.totalUnits > 0) {
+          details.push(entry.totalUnits + ' und.');
+        }
+        if (entry.totalCents > 0) {
+          details.push(formatSoles(entry.totalCents));
+        }
+        a.textContent = entry.orderCode + (details.length ? ' · ' + details.join(' · ') : '') + ' →';
+        recentOrdersList.appendChild(a);
+      });
+
+      lastOrderBanner.hidden = false;
     }
 
     function getCatalogMinPriceCents() {
@@ -346,7 +356,7 @@ function initWhatsAppLinks() {
           if (phoneInput) phoneInput.value = profile.phone;
           hasAny = true;
         }
-        if (profile.delivery === 'delivery' || profile.delivery === 'recojo') {
+        if (profile.delivery === 'delivery' || profile.delivery === 'recojo' || profile.delivery === 'punto') {
           state.delivery = profile.delivery;
         }
         if (typeof profile.address === 'string' && profile.address.trim()) {
@@ -365,7 +375,7 @@ function initWhatsAppLinks() {
           name: state.customerName.trim(),
           phone: state.customerPhone.trim(),
           delivery: state.delivery,
-          address: state.delivery === 'delivery' ? state.address.trim() : ''
+          address: (state.delivery === 'delivery' || state.delivery === 'punto') ? state.address.trim() : ''
         }));
         if (clearProfileBtn) clearProfileBtn.hidden = false;
       } catch {
@@ -504,6 +514,10 @@ function initWhatsAppLinks() {
               formatSoles(totals.subtotalCents) + ' (+ delivery: ' + selectedZone.label + ')'
             );
           }
+        } else if (state.delivery === 'punto') {
+          lines.push(
+            'Total: ' + totals.totalUnits + ' ' + unitWord + ' · Subtotal aprox.: ' + formatSoles(totals.subtotalCents) + ' (Otro punto a coordinar)'
+          );
         } else {
           lines.push(
             'Total: ' + totals.totalUnits + ' ' + unitWord + ' · Subtotal aprox.: ' + formatSoles(totals.subtotalCents)
@@ -531,6 +545,12 @@ function initWhatsAppLinks() {
         } else {
           lines.push('Modalidad: Delivery en Cajamarca (consultar costo de envío)');
         }
+      } else if (state.delivery === 'punto') {
+        lines.push(
+          cleanAddress
+            ? 'Modalidad: Otro punto (a coordinar con Doña Irma) — Ref.: ' + cleanAddress
+            : 'Modalidad: Otro punto (a coordinar con Doña Irma)'
+        );
       } else {
         lines.push('Modalidad: Recojo en punto de venta (frente a MegaPlaza)');
       }
@@ -721,9 +741,17 @@ function initWhatsAppLinks() {
         if (totals.selectedItems.length === 0) {
           summaryBreakdown.textContent = 'Aún no agregaste unidades. Usa los botones + arriba.';
         } else {
-          summaryBreakdown.textContent = totals.selectedItems.map(function (entry) {
+          const itemsLabel = totals.selectedItems.map(function (entry) {
             return entry.qty + ' ' + entry.item.name;
           }).join(' · ');
+          if (state.delivery === 'punto') {
+            const refTxt = state.address.trim();
+            summaryBreakdown.textContent = itemsLabel + (refTxt
+              ? ' · Otro punto (' + refTxt + ')'
+              : ' · Otro punto (a coordinar)');
+          } else {
+            summaryBreakdown.textContent = itemsLabel;
+          }
         }
       }
 
@@ -733,7 +761,26 @@ function initWhatsAppLinks() {
       const isScheduledOrGroup = totals.totalUnits >= 20 || (totals.totalUnits > 0 && state.when === 'Otra fecha');
       if (eventHint) eventHint.hidden = !isScheduledOrGroup;
       if (dateWrap) dateWrap.hidden = state.when !== 'Otra fecha';
-      if (addressWrap) addressWrap.hidden = state.delivery !== 'delivery';
+      if (addressWrap) addressWrap.hidden = state.delivery === 'recojo';
+      if (zoneWrap) zoneWrap.hidden = state.delivery !== 'delivery' || activeDeliveryZones.length === 0;
+      if (addressLabelEl && addressInput) {
+        if (state.delivery === 'punto') {
+          addressLabelEl.textContent = 'Punto de encuentro o referencia (opcional)';
+          addressInput.placeholder = 'Ej. Plaza de Armas, Óvalo... (opcional — se coordina con Doña Irma)';
+        } else {
+          addressLabelEl.textContent = 'Dirección o referencia *';
+          addressInput.placeholder = 'Ej. Jr. El Comercio 420 / Baños del Inca';
+        }
+      }
+      if (deliveryHintEl) {
+        if (state.delivery === 'recojo') {
+          deliveryHintEl.textContent = 'Recojo frente a MegaPlaza (Av. Hoyos Rubio con Jr. San Roque).';
+        } else if (state.delivery === 'delivery') {
+          deliveryHintEl.textContent = 'Envío a domicilio en Cajamarca según zona o dirección.';
+        } else {
+          deliveryHintEl.textContent = 'Otro punto (a coordinar con Doña Irma por WhatsApp, sin costo fijo previo).';
+        }
+      }
 
       if (!isSubmitting) {
         if (isOrdersPaused) {
@@ -829,9 +876,13 @@ function initWhatsAppLinks() {
 
       if (mobileStickyValue) {
         if (hasItems) {
-          mobileStickyValue.textContent = zoneFeeCents > 0
-            ? formatSoles(grandTotalCents) + ' inc. envío'
-            : formatSoles(totals.subtotalCents);
+          if (zoneFeeCents > 0) {
+            mobileStickyValue.textContent = formatSoles(grandTotalCents) + ' inc. envío';
+          } else if (state.delivery === 'punto') {
+            mobileStickyValue.textContent = formatSoles(totals.subtotalCents) + ' · Otro punto';
+          } else {
+            mobileStickyValue.textContent = formatSoles(totals.subtotalCents);
+          }
         } else {
           const minCents = getCatalogMinPriceCents();
           mobileStickyValue.textContent = minCents !== null
@@ -937,7 +988,7 @@ function initWhatsAppLinks() {
         customerPhone: phoneCheck.clean9,
         deliveryMode: state.delivery,
         deliveryZoneId: state.delivery === 'delivery' ? state.deliveryZoneId : '',
-        deliveryAddress: state.delivery === 'delivery' ? cleanAddress : '',
+        deliveryAddress: (state.delivery === 'delivery' || state.delivery === 'punto') ? cleanAddress : '',
         scheduledFor: getScheduledText(),
         notes: state.notes.trim(),
         items: totals.selectedItems.map(function (entry) {
@@ -988,14 +1039,12 @@ function initWhatsAppLinks() {
           quantities[item.id] = 0;
         });
 
-        try {
-          window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({
-            orderCode: data.orderCode,
-            trackingPath: trackingPath
-          }));
-        } catch {
-          // Ignorar errores de almacenamiento privado.
-        }
+        saveRecentOrder({
+          orderCode: data.orderCode,
+          trackingPath: trackingPath,
+          totalUnits: totals.totalUnits,
+          totalCents: grandTotalCents
+        });
         saveCustomerProfile();
         refreshLastOrderBanner();
 
@@ -1011,6 +1060,9 @@ function initWhatsAppLinks() {
             moneyDesc = zoneFeeCents > 0
               ? 'Productos ' + formatSoles(totals.subtotalCents) + ' + Delivery ' + formatSoles(zoneFeeCents) + ' · Total ' + formatSoles(grandTotalCents)
               : 'Subtotal aprox. ' + formatSoles(totals.subtotalCents) + ' (+ delivery ' + selectedZone.label + ')';
+          } else if (state.delivery === 'punto') {
+            moneyDesc = 'Subtotal aprox. ' + formatSoles(totals.subtotalCents) + ' · Otro punto (a coordinar' +
+              (cleanAddress ? ': ' + cleanAddress : '') + ')';
           }
           confirmedSummaryEl.textContent = totals.totalUnits + ' ' + unitWord + ' · ' +
             moneyDesc + ' · Guarda tu enlace para ver el avance en tiempo real.';

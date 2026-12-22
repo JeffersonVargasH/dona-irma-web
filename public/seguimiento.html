@@ -42,6 +42,14 @@
         <p>Si abriste tu enlace de seguimiento lo cargamos automáticamente, o busca con tu código y los últimos 4 dígitos de tu celular.</p>
       </div>
 
+      <section class="app-card recent-orders-card" id="track-recent-card" hidden aria-label="Mis pedidos recientes">
+        <div class="recent-orders-head">
+          <strong>Mis pedidos recientes en este celular</strong>
+          <span>Toca uno para verlo al instante</span>
+        </div>
+        <div class="recent-orders-list" id="track-recent-list"></div>
+      </section>
+
       <section class="app-card" aria-label="Buscar pedido">
         <form class="track-search-form" id="track-search-form" novalidate>
           <div class="form-field">
@@ -129,6 +137,14 @@
             <div class="track-total-line track-total-grand">
               <span>Total</span>
               <strong id="track-total">S/ 0.00</strong>
+            </div>
+            <div class="track-total-line track-total-deposit" id="track-deposit-row" hidden>
+              <span>Adelanto recibido</span>
+              <strong id="track-deposit">S/ 0.00</strong>
+            </div>
+            <div class="track-total-line track-total-remaining" id="track-remaining-row">
+              <span>Saldo restante</span>
+              <strong id="track-remaining">S/ 0.00</strong>
             </div>
           </div>
         </div>

@@ -51,6 +51,17 @@ export const adminApi = {
       body: JSON.stringify(payload)
     });
   },
+  cleanupStalePending({ olderThanHours = 24, id = null } = {}) {
+    const params = new URLSearchParams();
+    if (id !== null && id !== undefined) {
+      params.set('id', String(id));
+    } else {
+      params.set('olderThanHours', String(olderThanHours));
+    }
+    return requestJson('/api/admin/orders?' + params.toString(), {
+      method: 'DELETE'
+    });
+  },
   updateOrder(id, patch) {
     return requestJson('/api/admin/order-update', {
       method: 'PATCH',

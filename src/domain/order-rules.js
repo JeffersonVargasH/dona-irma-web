@@ -1,6 +1,7 @@
 export const ALLOWED_STATUSES = ['por_confirmar', 'nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
-export const ALLOWED_DELIVERY_MODES = ['recojo', 'delivery'];
-export const ALLOWED_PAYMENT_STATUSES = ['pendiente', 'yape_plin', 'efectivo'];
+export const EDITABLE_ORDER_STATUSES = ['por_confirmar', 'nuevo', 'preparando', 'listo'];
+export const ALLOWED_DELIVERY_MODES = ['recojo', 'delivery', 'punto'];
+export const ALLOWED_PAYMENT_STATUSES = ['pendiente', 'parcial', 'yape_plin', 'efectivo'];
 
 export function createDomainError(message, statusCode = 400) {
   const err = new Error(message);
@@ -83,7 +84,7 @@ export function validateOrderPayload(body, { isManual = false } = {}) {
     if (!Number.isInteger(fee) || fee < 0 || fee > 50000) {
       return { valid: false, error: 'El costo de delivery es inválido.' };
     }
-    deliveryFeeCents = deliveryMode === 'delivery' ? fee : 0;
+    deliveryFeeCents = (deliveryMode === 'delivery' || deliveryMode === 'punto') ? fee : 0;
   }
 
   return {
@@ -93,7 +94,7 @@ export function validateOrderPayload(body, { isManual = false } = {}) {
       customerPhone: phoneInfo.cleanPhone,
       phoneLast4: phoneInfo.last4,
       deliveryMode,
-      deliveryAddress: deliveryMode === 'delivery' ? deliveryAddress : '',
+      deliveryAddress: deliveryMode === 'recojo' ? '' : deliveryAddress,
       deliveryZoneId,
       scheduledFor,
       notes,
@@ -121,12 +122,40 @@ export function validateOrderPatchPayload(body) {
     patch.status = body.status;
   }
 
+  if (body?.deliveryMode !== undefined) {
+    if (!ALLOWED_DELIVERY_MODES.includes(body.deliveryMode)) {
+      return { valid: false, error: 'Modalidad de entrega inválida.' };
+    }
+    patch.deliveryMode = body.deliveryMode;
+  }
+
+  if (body?.deliveryZoneId !== undefined) {
+    patch.deliveryZoneId = sanitizeText(String(body.deliveryZoneId || ''), 40).toLowerCase();
+  }
+
+  if (body?.deliveryAddress !== undefined) {
+    patch.deliveryAddress = sanitizeText(String(body.deliveryAddress || ''), 140);
+  }
+
+  if (body?.scheduledFor !== undefined) {
+    const sched = sanitizeText(String(body.scheduledFor || ''), 80);
+    patch.scheduledFor = sched || 'Hoy';
+  }
+
   if (body?.deliveryFeeCents !== undefined) {
     const fee = Number(body.deliveryFeeCents);
     if (!Number.isInteger(fee) || fee < 0 || fee > 50000) {
       return { valid: false, error: 'El costo de delivery debe estar entre S/ 0.00 y S/ 500.00.' };
     }
     patch.deliveryFeeCents = fee;
+  }
+
+  if (body?.depositCents !== undefined) {
+    const dep = Number(body.depositCents);
+    if (!Number.isInteger(dep) || dep < 0 || dep > 5000000) {
+      return { valid: false, error: 'El monto del adelanto es inválido.' };
+    }
+    patch.depositCents = dep;
   }
 
   if (body?.notes !== undefined) {
@@ -140,11 +169,134 @@ export function validateOrderPatchPayload(body) {
     patch.paymentStatus = body.paymentStatus;
   }
 
+  if (body?.items !== undefined) {
+    if (!Array.isArray(body.items) || body.items.length === 0) {
+      return { valid: false, error: 'El pedido debe tener al menos 1 unidad.' };
+    }
+
+    const mergedItems = new Map();
+    let totalUnits = 0;
+
+    for (const rawItem of body.items) {
+      const productId = sanitizeText(rawItem?.productId, 50);
+      const quantity = Number(rawItem?.quantity);
+      if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 500) {
+        return { valid: false, error: 'Cantidad o producto inválido en el pedido.' };
+      }
+      const nextQty = (mergedItems.get(productId) || 0) + quantity;
+      if (nextQty > 500) {
+        return { valid: false, error: 'La cantidad máxima por presentación es 500 unidades.' };
+      }
+      mergedItems.set(productId, nextQty);
+      totalUnits += quantity;
+    }
+
+    if (totalUnits < 1 || totalUnits > 1000) {
+      return { valid: false, error: 'El total de unidades debe estar entre 1 y 1000.' };
+    }
+
+    patch.items = Array.from(mergedItems.entries()).map(([productId, quantity]) => ({
+      productId,
+      quantity
+    }));
+  }
+
   if (Object.keys(patch).length === 0) {
     return { valid: false, error: 'No hay cambios válidos para actualizar.' };
   }
 
   return { valid: true, id, patch };
+}
+
+export function reconcilePaymentAndDeposit({
+  currentTotalCents,
+  currentDepositCents = 0,
+  currentPaymentStatus = 'pendiente',
+  nextTotalCents,
+  nextDepositCentsInput,
+  nextPaymentStatusInput
+}) {
+  const safeTotal = Math.max(0, Number(nextTotalCents || 0));
+  const wasPaidInFull = currentPaymentStatus === 'yape_plin' || currentPaymentStatus === 'efectivo';
+  const prevDeposit = Number.isInteger(Number(currentDepositCents)) && Number(currentDepositCents) > 0
+    ? Number(currentDepositCents)
+    : (wasPaidInFull ? Math.max(0, Number(currentTotalCents || 0)) : 0);
+
+  let depositCents = prevDeposit;
+  let paymentStatus = currentPaymentStatus || 'pendiente';
+  let depositAdjusted = false;
+  let depositExcessCents = 0;
+
+  if (nextDepositCentsInput !== undefined) {
+    const requested = Number(nextDepositCentsInput);
+    if (!Number.isInteger(requested) || requested < 0 || requested > safeTotal) {
+      throw createDomainError(
+        `El adelanto debe estar entre S/ 0.00 y el total del pedido (S/ ${(safeTotal / 100).toFixed(2)}).`,
+        400
+      );
+    }
+    depositCents = requested;
+
+    if (depositCents === 0) {
+      paymentStatus = 'pendiente';
+    } else if (depositCents < safeTotal) {
+      paymentStatus = 'parcial';
+    } else {
+      if (nextPaymentStatusInput === 'yape_plin' || nextPaymentStatusInput === 'efectivo') {
+        paymentStatus = nextPaymentStatusInput;
+      } else if (wasPaidInFull) {
+        paymentStatus = currentPaymentStatus;
+      } else {
+        paymentStatus = 'yape_plin';
+      }
+    }
+  } else if (nextPaymentStatusInput !== undefined) {
+    paymentStatus = nextPaymentStatusInput;
+    if (paymentStatus === 'yape_plin' || paymentStatus === 'efectivo') {
+      depositCents = safeTotal;
+    } else if (paymentStatus === 'pendiente') {
+      depositCents = 0;
+    } else if (paymentStatus === 'parcial') {
+      if (depositCents <= 0) {
+        throw createDomainError('Para marcar adelanto parcial indica el monto adelantado.', 400);
+      }
+      if (depositCents >= safeTotal) {
+        depositCents = safeTotal;
+        paymentStatus = 'yape_plin';
+      }
+    }
+  } else {
+    // Solo cambió el total (edición de ítems o delivery): preservar/reconciliar adelanto previo
+    if (prevDeposit > safeTotal) {
+      depositExcessCents = prevDeposit - safeTotal;
+      depositCents = safeTotal;
+      depositAdjusted = true;
+      if (safeTotal === 0) {
+        paymentStatus = 'pendiente';
+      } else if (wasPaidInFull) {
+        paymentStatus = currentPaymentStatus;
+      } else {
+        paymentStatus = 'yape_plin';
+      }
+    } else if (safeTotal > prevDeposit && prevDeposit > 0) {
+      depositCents = prevDeposit;
+      paymentStatus = 'parcial';
+    } else if (safeTotal > prevDeposit && prevDeposit === 0) {
+      depositCents = 0;
+      paymentStatus = 'pendiente';
+    } else if (prevDeposit === safeTotal && safeTotal > 0 && paymentStatus === 'parcial') {
+      paymentStatus = 'yape_plin';
+    }
+  }
+
+  const remainingCents = Math.max(0, safeTotal - depositCents);
+  return {
+    depositCents,
+    remainingCents,
+    paymentStatus,
+    depositAdjusted,
+    depositExcessCents
+  };
 }
 
 export function resolveOrderItems(productsList, requestedItems, { allowUnavailable = false } = {}) {
@@ -200,6 +352,7 @@ export function computeDailyCashSummary(orders, now = new Date()) {
     todayCount: 0,
     yapePlinCents: 0,
     efectivoCents: 0,
+    adelantoCents: 0,
     pendienteCents: 0,
     totalCents: 0
   };
@@ -218,9 +371,21 @@ export function computeDailyCashSummary(orders, now = new Date()) {
     summary.totalCents += amount;
 
     const pay = order.paymentStatus || 'pendiente';
-    if (pay === 'yape_plin') summary.yapePlinCents += amount;
-    else if (pay === 'efectivo') summary.efectivoCents += amount;
-    else summary.pendienteCents += amount;
+    const hasExplicitDeposit = order.depositCents !== undefined && order.depositCents !== null;
+    const deposit = hasExplicitDeposit
+      ? Math.min(amount, Math.max(0, Number(order.depositCents || 0)))
+      : (pay === 'yape_plin' || pay === 'efectivo' ? amount : 0);
+
+    if (pay === 'yape_plin') {
+      summary.yapePlinCents += amount;
+    } else if (pay === 'efectivo') {
+      summary.efectivoCents += amount;
+    } else if (pay === 'parcial' || (deposit > 0 && deposit < amount)) {
+      summary.adelantoCents += deposit;
+      summary.pendienteCents += Math.max(0, amount - deposit);
+    } else {
+      summary.pendienteCents += amount;
+    }
   }
 
   return summary;
@@ -229,19 +394,28 @@ export function computeDailyCashSummary(orders, now = new Date()) {
 export function toPublicTrackOrder(order) {
   if (!order) return null;
   const firstName = sanitizeText(order.customerName, 60).split(' ')[0] || 'Cliente';
+  const totalCents = Number(order.totalCents || 0);
+  const pay = order.paymentStatus || 'pendiente';
+  const depositCents = order.depositCents !== undefined && order.depositCents !== null
+    ? Math.min(totalCents, Math.max(0, Number(order.depositCents || 0)))
+    : (pay === 'yape_plin' || pay === 'efectivo' ? totalCents : 0);
+  const remainingCents = Math.max(0, totalCents - depositCents);
 
   return {
     orderCode: order.orderCode,
     status: order.status,
-    paymentStatus: order.paymentStatus || 'pendiente',
+    paymentStatus: pay,
     customerFirstName: firstName,
     deliveryMode: order.deliveryMode,
     deliveryZoneLabel: order.deliveryZoneLabel || '',
+    meetingPoint: order.deliveryMode === 'punto' ? (order.deliveryAddress || '') : '',
     scheduledFor: order.scheduledFor,
     totalUnits: order.totalUnits,
     subtotalCents: order.subtotalCents,
     deliveryFeeCents: order.deliveryFeeCents,
-    totalCents: order.totalCents,
+    totalCents,
+    depositCents,
+    remainingCents,
     items: (order.items || []).map((item) => ({
       productName: item.productNameSnapshot,
       unitPriceCents: item.unitPriceCents,

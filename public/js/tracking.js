@@ -4,7 +4,9 @@ import {
   buildWhatsAppUrl,
   copyToClipboard,
   formatDateTime,
-  formatSoles
+  formatSoles,
+  readRecentOrders,
+  saveRecentOrder
 } from './shared/formatters.js';
 
 const STEPS_ORDER = ['nuevo', 'preparando', 'listo', 'entregado'];
@@ -32,6 +34,12 @@ const subtotalEl = document.getElementById('track-subtotal');
 const deliveryRowEl = document.getElementById('track-delivery-row');
 const deliveryFeeEl = document.getElementById('track-delivery-fee');
 const totalEl = document.getElementById('track-total');
+const depositRowEl = document.getElementById('track-deposit-row');
+const depositEl = document.getElementById('track-deposit');
+const remainingRowEl = document.getElementById('track-remaining-row');
+const remainingEl = document.getElementById('track-remaining');
+const recentCardEl = document.getElementById('track-recent-card');
+const recentListEl = document.getElementById('track-recent-list');
 const refreshBtn = document.getElementById('track-refresh-btn');
 const waBtn = document.getElementById('track-wa-btn');
 const copyBtn = document.getElementById('track-copy-btn');
@@ -99,7 +107,14 @@ function renderOrder(order) {
 
   scheduledEl.textContent = order.scheduledFor || 'Hoy';
   if (order.deliveryMode === 'delivery') {
-    deliveryModeEl.textContent = 'Delivery en Cajamarca';
+    deliveryModeEl.textContent = order.deliveryZoneLabel
+      ? 'Delivery en Cajamarca (' + order.deliveryZoneLabel + ')'
+      : 'Delivery en Cajamarca';
+    mapLinkEl.hidden = true;
+  } else if (order.deliveryMode === 'punto') {
+    deliveryModeEl.textContent = order.meetingPoint
+      ? 'Otro punto (a coordinar con Doña Irma) · ' + order.meetingPoint
+      : 'Otro punto (a coordinar con Doña Irma)';
     mapLinkEl.hidden = true;
   } else {
     deliveryModeEl.textContent = 'Recojo (frente a MegaPlaza)';
@@ -125,16 +140,44 @@ function renderOrder(order) {
   totalUnitsEl.textContent = String(order.totalUnits || 0);
   subtotalEl.textContent = formatSoles(order.subtotalCents);
 
-  if (order.deliveryMode === 'delivery') {
+  const feeCents = Number(order.deliveryFeeCents || 0);
+  if (order.deliveryMode === 'delivery' || feeCents > 0) {
     deliveryRowEl.hidden = false;
-    deliveryFeeEl.textContent = order.deliveryFeeCents > 0
-      ? formatSoles(order.deliveryFeeCents)
+    deliveryFeeEl.textContent = feeCents > 0
+      ? formatSoles(feeCents)
       : 'Por coordinar';
   } else {
     deliveryRowEl.hidden = true;
   }
 
   totalEl.textContent = formatSoles(order.totalCents);
+
+  const depositCents = Number(order.depositCents || 0);
+  const remainingCents = order.remainingCents !== undefined
+    ? Number(order.remainingCents)
+    : Math.max(0, Number(order.totalCents || 0) - depositCents);
+
+  if (depositRowEl && depositEl) {
+    depositRowEl.hidden = depositCents <= 0;
+    depositEl.textContent = formatSoles(depositCents);
+  }
+
+  if (remainingRowEl && remainingEl) {
+    remainingRowEl.hidden = false;
+    remainingEl.textContent = remainingCents === 0 && depositCents > 0
+      ? 'S/ 0.00 (Pagado)'
+      : formatSoles(remainingCents);
+  }
+
+  if (activeQuery && activeQuery.type === 'token' && order.orderCode) {
+    saveRecentOrder({
+      orderCode: order.orderCode,
+      trackingPath: '/seguimiento?t=' + activeQuery.token,
+      totalUnits: order.totalUnits,
+      totalCents: order.totalCents
+    });
+    renderRecentOrdersList();
+  }
 
   const waText = 'Hola Doña Irma, consulto por mi pedido ' + order.orderCode + ' (estado: ' + statusLabel + ').';
   waBtn.href = buildWhatsAppUrl(BUSINESS_PHONES.principal, waText);
@@ -221,6 +264,45 @@ document.addEventListener('visibilitychange', function () {
     }
   }
 });
+
+function renderRecentOrdersList() {
+  if (!recentCardEl || !recentListEl) return;
+  const recent = readRecentOrders();
+  recentListEl.textContent = '';
+
+  if (recent.length === 0) {
+    recentCardEl.hidden = true;
+    return;
+  }
+
+  recent.forEach(function (entry) {
+    const a = document.createElement('a');
+    a.className = 'recent-order-pill' + (currentOrderCode === entry.orderCode ? ' is-current' : '');
+    a.href = entry.trackingPath;
+    const parts = [entry.orderCode];
+    if (entry.totalUnits > 0) parts.push(entry.totalUnits + ' und.');
+    if (entry.totalCents > 0) parts.push(formatSoles(entry.totalCents));
+    a.textContent = parts.join(' · ');
+    a.addEventListener('click', function (event) {
+      try {
+        const url = new URL(entry.trackingPath, window.location.origin);
+        const token = url.searchParams.get('t');
+        if (token) {
+          event.preventDefault();
+          window.history.replaceState(null, '', url.pathname + url.search);
+          fetchOrder({ type: 'token', token: token });
+        }
+      } catch {
+        // Dejar navegar por href normal.
+      }
+    });
+    recentListEl.appendChild(a);
+  });
+
+  recentCardEl.hidden = false;
+}
+
+renderRecentOrdersList();
 
 const initialParams = new URLSearchParams(window.location.search);
 const initialToken = initialParams.get('t');

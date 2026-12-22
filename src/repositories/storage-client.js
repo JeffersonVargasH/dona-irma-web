@@ -122,6 +122,15 @@ function hydrateTenantSchema(db) {
       o.deliveryZoneLabel = '';
       dirty = true;
     }
+    if (o.depositCents === undefined || o.depositCents === null) {
+      const paid = o.paymentStatus === 'yape_plin' || o.paymentStatus === 'efectivo';
+      o.depositCents = paid ? Number(o.totalCents || 0) : 0;
+      dirty = true;
+    }
+    if (o.remainingCents === undefined || o.remainingCents === null) {
+      o.remainingCents = Math.max(0, Number(o.totalCents || 0) - Number(o.depositCents || 0));
+      dirty = true;
+    }
   }
 
   return dirty;

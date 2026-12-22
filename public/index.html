@@ -547,8 +547,11 @@
           </div>
 
           <div class="qo-last-order-banner" id="qo-last-order-banner" hidden>
-            <span>¿Ya hiciste un pedido en este navegador?</span>
-            <a id="qo-last-order-link" href="/seguimiento">Ver mi último pedido</a>
+            <div class="recent-orders-head">
+              <strong>Mis pedidos recientes</strong>
+              <span>Toca cualquiera para ver su seguimiento</span>
+            </div>
+            <div class="recent-orders-list" id="qo-recent-orders-list"></div>
           </div>
 
           <div class="qo-builder-grid">
@@ -630,20 +633,26 @@
 
                 <div class="qo-step">
                   <span class="qo-label">4. Entrega</span>
-                  <div class="qo-pills" role="group" aria-label="Modalidad de entrega">
+                  <div class="qo-pills qo-pills-delivery" role="group" aria-label="Modalidad de entrega">
                     <button type="button" class="qo-pill is-active" data-qo-delivery="recojo" aria-pressed="true">
-                      Recojo (frente a MegaPlaza)
+                      Recojo
                     </button>
                     <button type="button" class="qo-pill" data-qo-delivery="delivery" aria-pressed="false">
-                      Delivery en Cajamarca
+                      Delivery
+                    </button>
+                    <button type="button" class="qo-pill" data-qo-delivery="punto" aria-pressed="false">
+                      Otro punto
                     </button>
                   </div>
+                  <p class="qo-delivery-hint" id="qo-delivery-hint">
+                    Recojo frente a MegaPlaza (Av. Hoyos Rubio con Jr. San Roque).
+                  </p>
                   <div class="qo-conditional-field" id="qo-address-wrap" hidden>
                     <div id="qo-zone-wrap" hidden style="margin-bottom: 0.65rem;">
                       <label for="qo-delivery-zone">Zona de delivery</label>
                       <select id="qo-delivery-zone" class="qo-text-input"></select>
                     </div>
-                    <label for="qo-address">Dirección o referencia *</label>
+                    <label for="qo-address" id="qo-address-label">Dirección o referencia *</label>
                     <input type="text" id="qo-address" class="qo-text-input" maxlength="140"
                       placeholder="Ej. Jr. El Comercio 420 / Baños del Inca" />
                   </div>

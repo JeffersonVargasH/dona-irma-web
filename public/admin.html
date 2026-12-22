@@ -110,10 +110,10 @@
 
           <section class="admin-production-bar" id="admin-production-bar" aria-label="Resumen de producción pendiente">
             <div class="admin-production-head">
-              <span class="admin-production-title">Producción pendiente (Nuevo + En preparación)</span>
+              <span class="admin-production-title">Resumen de producción para cocina (Confirmados + En preparación)</span>
               <span class="admin-production-total" id="admin-production-total">0 pedidos · 0 und.</span>
             </div>
-            <div class="admin-production-chips" id="admin-production-chips"></div>
+            <div class="admin-prod-windows" id="admin-production-windows"></div>
           </section>
 
           <section class="admin-cash-bar" id="admin-cash-bar" aria-label="Resumen de caja de hoy">
@@ -121,6 +121,7 @@
             <div class="admin-cash-pills">
               <span class="cash-pill cash-pill-yape">Yape / Plin: <strong id="cash-yape">S/ 0.00</strong></span>
               <span class="cash-pill cash-pill-cash">Efectivo: <strong id="cash-efectivo">S/ 0.00</strong></span>
+              <span class="cash-pill cash-pill-partial">Adelantos: <strong id="cash-adelanto">S/ 0.00</strong></span>
               <span class="cash-pill cash-pill-pending">Por cobrar: <strong id="cash-pendiente">S/ 0.00</strong></span>
             </div>
           </section>
@@ -147,6 +148,7 @@
               <button type="button" class="admin-filter-chip" data-admin-filter="urgentes" aria-pressed="false">Urgentes (Hoy)</button>
               <button type="button" class="admin-filter-chip" data-admin-filter="delivery" aria-pressed="false">Delivery</button>
               <button type="button" class="admin-filter-chip" data-admin-filter="recojo" aria-pressed="false">Recojo</button>
+              <button type="button" class="admin-filter-chip" data-admin-filter="punto" aria-pressed="false">Otro punto</button>
               <button type="button" class="admin-filter-chip" data-admin-filter="eventos" aria-pressed="false">Encargos / Eventos</button>
               <button type="button" class="admin-filter-chip" data-admin-filter="sin-delivery" aria-pressed="false">Falta delivery</button>
             </div>
@@ -169,6 +171,9 @@
                 <h2>Por confirmar (<span id="pending-tray-count">0</span>)</h2>
                 <p>Revisa los pedidos nuevos que llegan de la web antes de pasarlos a cocina.</p>
               </div>
+              <button type="button" class="btn btn-outline-card btn-sm" id="admin-cleanup-ghosts-btn" hidden>
+                Limpiar antiguos (+24h)
+              </button>
             </div>
             <div class="admin-pending-list" id="admin-pending-list"></div>
           </section>
@@ -391,6 +396,7 @@
             <select id="manual-mode" class="form-select">
               <option value="recojo">Recojo (frente a MegaPlaza)</option>
               <option value="delivery">Delivery en Cajamarca</option>
+              <option value="punto">Otro punto (a coordinar)</option>
             </select>
           </div>
           <div class="form-field">
@@ -406,11 +412,11 @@
 
         <div class="modal-form-grid" id="manual-delivery-fields" hidden>
           <div class="form-field">
-            <label for="manual-address">Dirección / referencia</label>
+            <label for="manual-address" id="manual-address-label">Dirección / referencia</label>
             <input type="text" id="manual-address" class="form-input" maxlength="140" placeholder="Ej. Jr. Lima 200" />
           </div>
           <div class="form-field">
-            <label for="manual-fee">Costo delivery (S/)</label>
+            <label for="manual-fee" id="manual-fee-label">Costo delivery (S/)</label>
             <input type="number" id="manual-fee" class="form-input" step="0.50" min="0" max="500" value="0.00" />
           </div>
         </div>
@@ -433,6 +439,78 @@
         <div class="track-actions-row">
           <button type="submit" class="btn btn-terracotta" id="manual-submit-btn">Guardar pedido</button>
           <button type="button" class="btn btn-outline-card" id="manual-cancel-btn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Editar Pedido Existente -->
+  <div class="modal-backdrop" id="edit-order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="edit-modal-title">Editar pedido</h2>
+        <button type="button" class="modal-close" id="edit-close-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="edit-order-form" class="admin-login-form">
+        <div class="modal-form-grid">
+          <div class="form-field">
+            <label for="edit-mode">Modalidad</label>
+            <select id="edit-mode" class="form-select">
+              <option value="recojo">Recojo (frente a MegaPlaza)</option>
+              <option value="delivery">Delivery en Cajamarca</option>
+              <option value="punto">Otro punto (a coordinar)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="edit-scheduled">Para cuándo</label>
+            <div class="manual-schedule-row">
+              <input type="text" id="edit-scheduled" class="form-input" maxlength="80" placeholder="Hoy, Mañana o texto" />
+              <input type="date" id="edit-date" class="form-input manual-date-input"
+                aria-label="Elegir fecha exacta para editar pedido" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-form-grid" id="edit-delivery-fields" hidden>
+          <div class="form-field">
+            <label for="edit-address" id="edit-address-label">Dirección / referencia</label>
+            <input type="text" id="edit-address" class="form-input" maxlength="140" placeholder="Ej. Jr. Lima 200" />
+          </div>
+          <div class="form-field">
+            <label for="edit-fee" id="edit-fee-label">Costo delivery (S/)</label>
+            <input type="number" id="edit-fee" class="form-input" step="0.50" min="0" max="500" value="0.00" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Productos y cantidades</label>
+          <div class="manual-items-list" id="edit-items-list"></div>
+        </div>
+
+        <div class="modal-form-grid">
+          <div class="form-field">
+            <label for="edit-deposit">Adelanto recibido (S/)</label>
+            <div class="password-input-wrap">
+              <input type="number" id="edit-deposit" class="form-input" step="0.50" min="0" max="50000" value="0.00" />
+              <button type="button" class="btn btn-outline-card btn-sm" id="edit-deposit-50-btn">50%</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="edit-notes">Notas</label>
+            <input type="text" id="edit-notes" class="form-input" maxlength="200" placeholder="Indicaciones del pedido" />
+          </div>
+        </div>
+
+        <div class="manual-live-total" id="edit-live-total" aria-live="polite">
+          Total: S/ 0.00 · Adelanto: S/ 0.00 · Resta: S/ 0.00
+        </div>
+
+        <div class="alert-error" id="edit-error" role="alert" hidden></div>
+
+        <div class="track-actions-row">
+          <button type="submit" class="btn btn-terracotta" id="edit-submit-btn">Guardar cambios</button>
+          <button type="button" class="btn btn-outline-card" id="edit-cancel-btn">Cancelar</button>
         </div>
       </form>
     </div>

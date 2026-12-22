@@ -92,27 +92,43 @@ export function computeProductionSummary(orders, now = new Date()) {
   let pendingUnitsTotal = 0;
   const productCounts = new Map();
 
+  const windows = {
+    hoy: { key: 'hoy', label: 'Hoy', ordersCount: 0, unitsTotal: 0, productCounts: new Map() },
+    manana: { key: 'manana', label: 'Mañana', ordersCount: 0, unitsTotal: 0, productCounts: new Map() },
+    proximos: { key: 'proximos', label: 'Próximos encargos', ordersCount: 0, unitsTotal: 0, productCounts: new Map() }
+  };
+
   (orders || []).forEach(function (order) {
     if (order.status === 'nuevo') nuevoCount += 1;
     else if (order.status === 'preparando') preparandoCount += 1;
     else if (order.status === 'listo') listoCount += 1;
 
-    if (order.status !== 'cancelado' && order.status !== 'entregado') {
-      if (classifyOrderPriority(order, now).level === 'urgent') {
+    const prio = classifyOrderPriority(order, now);
+
+    if (order.status !== 'cancelado' && order.status !== 'rechazado' && order.status !== 'entregado') {
+      if (prio.level === 'urgent') {
         urgentCount += 1;
       }
     }
 
-    if (order.status !== 'cancelado' && isSameLocalDay(order.createdAt, now)) {
+    if (order.status !== 'cancelado' && order.status !== 'rechazado' && isSameLocalDay(order.createdAt, now)) {
       todaySalesCents += order.totalCents || 0;
     }
 
     if (order.status === 'nuevo' || order.status === 'preparando') {
       pendingOrdersCount += 1;
       pendingUnitsTotal += order.totalUnits || 0;
+
+      const bucketKey = prio.rank <= 1 ? 'hoy' : (prio.rank === 2 ? 'manana' : 'proximos');
+      const bucket = windows[bucketKey];
+      bucket.ordersCount += 1;
+      bucket.unitsTotal += order.totalUnits || 0;
+
       (order.items || []).forEach(function (item) {
-        const prev = productCounts.get(item.productNameSnapshot) || 0;
-        productCounts.set(item.productNameSnapshot, prev + (item.quantity || 0));
+        const name = item.productNameSnapshot;
+        const qty = item.quantity || 0;
+        productCounts.set(name, (productCounts.get(name) || 0) + qty);
+        bucket.productCounts.set(name, (bucket.productCounts.get(name) || 0) + qty);
       });
     }
   });
@@ -125,7 +141,8 @@ export function computeProductionSummary(orders, now = new Date()) {
     todaySalesCents,
     pendingOrdersCount,
     pendingUnitsTotal,
-    productCounts
+    productCounts,
+    windows
   };
 }
 
@@ -147,6 +164,8 @@ export function filterOrders(orders, { filter = 'todos', query = '', now = new D
       if (order.deliveryMode !== 'delivery') return false;
     } else if (filter === 'recojo') {
       if (order.deliveryMode !== 'recojo') return false;
+    } else if (filter === 'punto') {
+      if (order.deliveryMode !== 'punto') return false;
     } else if (filter === 'eventos') {
       if (!isEventOrder(order, now)) return false;
     } else if (filter === 'sin-delivery') {

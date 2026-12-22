@@ -18,8 +18,8 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { error: parsed.error });
     }
 
-    const order = await orderService.updateOrderAdmin(parsed.id, parsed.patch, { tenantId });
-    return sendJson(res, 200, { order });
+    const { order, meta } = await orderService.updateOrderAdmin(parsed.id, parsed.patch, { tenantId });
+    return sendJson(res, 200, { order, meta });
   } catch (err) {
     return handleApiError(res, err, 'No se pudo actualizar el pedido.');
   }
