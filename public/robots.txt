@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /seguimiento
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://dona-irma-web.vercel.app/sitemap.xml
