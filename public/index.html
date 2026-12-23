@@ -93,6 +93,24 @@
   <!-- Textura sutil de papel cálido -->
   <div class="paper-grain" aria-hidden="true"></div>
 
+  <!-- Nieve sutil navideña (solo visible con is-holiday-season) -->
+  <div class="holiday-snowfall holiday-only" aria-hidden="true">
+    <span class="snowflake sf-1">❄</span>
+    <span class="snowflake sf-2">•</span>
+    <span class="snowflake sf-3">❄</span>
+    <span class="snowflake sf-4">•</span>
+    <span class="snowflake sf-5">❄</span>
+    <span class="snowflake sf-6">•</span>
+    <span class="snowflake sf-7">❄</span>
+    <span class="snowflake sf-8">•</span>
+    <span class="snowflake sf-9">❄</span>
+    <span class="snowflake sf-10">•</span>
+    <span class="snowflake sf-11">❄</span>
+    <span class="snowflake sf-12">•</span>
+    <span class="snowflake sf-13">❄</span>
+    <span class="snowflake sf-14">•</span>
+  </div>
+
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
   <!-- =====================================================================
@@ -109,12 +127,19 @@
     <div class="container holiday-banner-inner">
       <span class="holiday-banner-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z" />
+          <path d="M12 2v20M4.93 6.93l14.14 10.14M19.07 6.93L4.93 17.07" />
+          <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" />
         </svg>
         Navidad y Año Nuevo
       </span>
       <span class="holiday-banner-text">Separa a tiempo tus tamales y humitas para compartir en mesa familiar.</span>
-      <a class="holiday-banner-link" href="#combos-fiestas">Ver combos de fiestas →</a>
+      <a class="holiday-banner-link" href="#combos-fiestas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l5 6h-3l4 5h-3.5l3.5 4H6l3.5-4H6l4-5H7l5-6z" />
+          <path d="M12 18v3" />
+        </svg>
+        Ver combos de fiestas →
+      </a>
     </div>
   </div>
 
@@ -124,6 +149,11 @@
   <header class="site-header" id="inicio">
     <div class="container header-inner">
       <a class="brand-wordmark" href="#inicio" aria-label="Doña Irma — Ir al inicio">
+        <svg class="holiday-brand-hat holiday-only" viewBox="0 0 40 32" fill="none" aria-hidden="true">
+          <path d="M9 22C10 11 18 4 29 5c2.5.3 4.5 2 4.5 4.5 0 2-1.2 3.5-2.8 4.2C25 14 23 17 24 22H9z" fill="#D12027" stroke="#9B1419" stroke-width="1.2" />
+          <circle cx="34" cy="11.5" r="4" fill="#FFFFFF" stroke="#D9E2EC" stroke-width="1.1" />
+          <rect x="6" y="20" width="21" height="6.5" rx="3.25" fill="#FFFFFF" stroke="#D9E2EC" stroke-width="1.1" />
+        </svg>
         <img src="assets/images/logo-header-original.png" alt="Doña Irma — Tamales y Humitas" width="156" height="53"
           fetchpriority="high" />
       </a>
@@ -236,19 +266,21 @@
 
         <div class="hero-visual reveal">
           <div class="hero-arch-wrapper">
-            <!-- Detalle botánico navideño sutil (solo visible con is-holiday-season) -->
+            <!-- Detalle navideño de muérdago, bayas rojas y nieve (solo visible con is-holiday-season) -->
             <svg class="holiday-arch-sprig holiday-arch-sprig-top holiday-only" viewBox="0 0 110 110" fill="none" aria-hidden="true">
-              <path d="M22 24c24 8 44 26 60 52" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <path d="M36 30l-7-10M44 35l4-12M54 42l10-9M63 51l14-4M71 61l15 2M46 37l-12 3M57 47l-11 6M66 58l-10 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              <path d="M79 20l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2 2-5.5z" fill="#E2BA63" />
-              <circle cx="52" cy="24" r="2.2" fill="#722F37" />
-              <circle cx="87" cy="48" r="2" fill="#E2BA63" />
+              <path d="M22 24c24 8 44 26 60 52" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M36 30l-7-10M44 35l4-12M54 42l10-9M63 51l14-4M71 61l15 2M46 37l-12 3M57 47l-11 6M66 58l-10 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              <path d="M79 19l2.2 5.6 5.6 2.2-5.6 2.2-2.2 5.6-2.2-5.6-5.6-2.2 5.6-2.2 2.2-5.6z" fill="#F2C94C" />
+              <circle cx="52" cy="24" r="3.4" fill="#C41E24" stroke="#FFFFFF" stroke-width="1" />
+              <circle cx="62" cy="36" r="3" fill="#C41E24" stroke="#FFFFFF" stroke-width="1" />
+              <circle cx="87" cy="48" r="2.8" fill="#FFFFFF" stroke="#166534" stroke-width="0.9" />
             </svg>
 
             <svg class="holiday-arch-sprig holiday-arch-sprig-bottom holiday-only" viewBox="0 0 90 90" fill="none" aria-hidden="true">
-              <path d="M18 68c22-7 40-22 52-44" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M32 62l-5 10M44 55l2 11M55 46l8 8M64 36l11 4M40 57l-11-3M52 48l-9-7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-              <path d="M72 64l1.6 4.4 4.4 1.6-4.4 1.6L72 76l-1.6-4.4L66 70l4.4-1.6L72 64z" fill="#E2BA63" />
+              <path d="M18 68c22-7 40-22 52-44" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M32 62l-5 10M44 55l2 11M55 46l8 8M64 36l11 4M40 57l-11-3M52 48l-9-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <circle cx="50" cy="56" r="3" fill="#C41E24" stroke="#FFFFFF" stroke-width="0.9" />
+              <path d="M72 64l1.6 4.4 4.4 1.6-4.4 1.6L72 76l-1.6-4.4L66 70l4.4-1.6L72 64z" fill="#FFFFFF" />
             </svg>
 
             <div class="hero-arch-frame">
@@ -261,6 +293,11 @@
             </div>
 
             <div class="hero-gold-stamp" aria-hidden="true">
+              <svg class="holiday-stamp-hat holiday-only" viewBox="0 0 46 36" fill="none">
+                <path d="M10 24C12 11 21 4 33 5c3 .4 5.5 2.4 5.5 5.2 0 2.3-1.4 4-3.3 4.8-6 1-8.2 4-7.2 9H10z" fill="#D12027" stroke="#8F1218" stroke-width="1.3" />
+                <circle cx="39" cy="12.5" r="4.5" fill="#FFFFFF" stroke="#D9E2EC" stroke-width="1.2" />
+                <rect x="6" y="22" width="24" height="7.5" rx="3.75" fill="#FFFFFF" stroke="#D9E2EC" stroke-width="1.2" />
+              </svg>
               <div class="stamp-default">
                 <small>Un gusto</small>
                 <strong>para</strong>
@@ -451,24 +488,28 @@
           </figure>
         </div>
 
-        <!-- Separador botánico navideño (solo temporada) -->
+        <!-- Separador navideño (solo temporada) -->
         <div class="holiday-divider holiday-only" aria-hidden="true">
           <span class="holiday-divider-line"></span>
-          <svg class="holiday-divider-ornament" viewBox="0 0 90 26" fill="none">
-            <path d="M10 13h22M58 13h22" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.55" />
-            <path d="M26 13l-5-4.5M30 13l-4 4.5M64 13l5-4.5M60 13l4 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
-            <path d="M45 4l1.8 5.2L52 11l-5.2 1.8L45 18l-1.8-5.2L38 11l5.2-1.8L45 4z" fill="#C49433" />
+          <svg class="holiday-divider-ornament" viewBox="0 0 110 30" fill="none">
+            <path d="M6 15h30M74 15h30" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+            <path d="M24 15l-5-5M29 15l-4 5M86 15l5-5M81 15l4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="38" cy="11" r="2.6" fill="#C41E24" />
+            <circle cx="72" cy="19" r="2.6" fill="#C41E24" />
+            <path d="M55 4v22M45.5 9.5l19 11M64.5 9.5l-19 11" stroke="#C41E24" stroke-width="2" stroke-linecap="round" />
+            <circle cx="55" cy="15" r="2.6" fill="#FFFFFF" stroke="#166534" stroke-width="1.4" />
           </svg>
           <span class="holiday-divider-line"></span>
         </div>
 
         <!-- Combos rápidos de Navidad y Año Nuevo (solo visible con is-holiday-season) -->
         <section class="holiday-combos holiday-only reveal" id="combos-fiestas" aria-labelledby="holiday-combos-heading">
+          <div class="holiday-combos-snowcap" aria-hidden="true"></div>
           <div class="holiday-combos-head">
             <div>
               <span class="holiday-combos-kicker">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v20M4.93 6.93l14.14 10.14M19.07 6.93L4.93 17.07" />
                 </svg>
                 Combos de Navidad y Año Nuevo
               </span>
@@ -499,6 +540,11 @@
             </article>
 
             <article class="holiday-combo-card is-featured">
+              <svg class="holiday-card-hat holiday-only" viewBox="0 0 40 32" fill="none" aria-hidden="true">
+                <path d="M9 22C10 11 18 4 29 5c2.5.3 4.5 2 4.5 4.5 0 2-1.2 3.5-2.8 4.2C25 14 23 17 24 22H9z" fill="#D12027" stroke="#8F1218" stroke-width="1.2" />
+                <circle cx="34" cy="11.5" r="4" fill="#FFFFFF" stroke="#D9E2EC" stroke-width="1.1" />
+                <rect x="6" y="20" width="21" height="6.5" rx="3.25" fill="#FFFFFF" stroke="#D9E2EC" stroke-width="1.1" />
+              </svg>
               <div class="holiday-combo-top">
                 <span class="holiday-combo-units">24 und.</span>
                 <span class="holiday-combo-badge">Ideal Nochebuena</span>
@@ -742,7 +788,10 @@
             WhatsApp.
           </p>
           <p class="holiday-event-pill holiday-only">
-            ✦ Especial Fiestas: reserva con anticipación para Nochebuena y Año Nuevo
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v20M4.93 6.93l14.14 10.14M19.07 6.93L4.93 17.07" />
+            </svg>
+            Especial Fiestas: reserva con anticipación para Nochebuena y Año Nuevo
           </p>
           <a class="btn btn-terracotta" data-wa-intent="eventos" data-wa-target="principal"
             href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20cotizar%20un%20encargo%20de%20tamales%20y%20humitas%20para%20una%20reuni%C3%B3n%20o%20evento."
@@ -799,7 +848,8 @@
             ¿Cómo recibes tu<br />pedido?
           </h2>
           <p>
-            Nos escribes, coordinamos qué hay disponible y eliges entre delivery o recojo. Así de sencillo.
+            Nos escribes o armas tu pedido y eliges cómo recibirlo: delivery en Cajamarca, recojo frente a MegaPlaza u
+            otro punto de entrega a coordinar. Así de sencillo.
           </p>
 
           <div class="delivery-emblem-card">
@@ -867,6 +917,30 @@
               </div>
             </div>
           </div>
+
+          <!-- Opción 3: Otro punto (a coordinar) -->
+          <div class="delivery-item">
+            <div class="delivery-icon-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="6" cy="19" r="2.5" />
+                <path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" />
+                <circle cx="18" cy="5" r="2.5" />
+              </svg>
+            </div>
+            <div>
+              <h3>Otro punto (a coordinar)</h3>
+              <p>
+                ¿Te queda mejor un punto intermedio? Acordamos un punto de encuentro directo con Doña Irma en Cajamarca,
+                sin tarifa fija previa.
+              </p>
+              <a class="text-action-link"
+                href="https://wa.me/51947478186?text=Hola%20Do%C3%B1a%20Irma%2C%20quisiera%20coordinar%20otro%20punto%20de%20entrega%20en%20Cajamarca%20para%20mi%20pedido."
+                target="_blank" rel="noopener noreferrer">
+                Coordinar punto por WhatsApp <span>↗</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -892,15 +966,16 @@
           <details class="faq-item">
             <summary>¿Cuánto cuesta el delivery en Cajamarca?</summary>
             <p>
-              El envío se calcula aparte según la zona o dirección exacta que nos indiques en WhatsApp antes de
-              confirmar tu pedido.
+              El envío se calcula aparte según la zona o dirección exacta que nos indiques antes de confirmar tu
+              pedido. Si prefieres, también puedes elegir recojo frente a MegaPlaza u otro punto de entrega a coordinar
+              directo con Doña Irma.
             </p>
           </details>
           <details class="faq-item">
             <summary>¿Puedo compartir esta página con otra persona?</summary>
             <p>
-              Sí, puedes enviarla directo por WhatsApp para que vea las opciones, el punto de recojo y arme su consulta
-              al instante.
+              Sí, puedes enviarla directo por WhatsApp para que vea las opciones, las modalidades de entrega y arme su
+              pedido al instante.
               <button type="button" class="inline-share-link" data-share-page>Compartir o copiar enlace ↗</button>
             </p>
           </details>
