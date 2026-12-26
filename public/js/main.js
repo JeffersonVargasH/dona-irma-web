@@ -34,7 +34,7 @@ const DEFAULT_CATALOG = [
     categoryLabel: 'Tamales',
     name: 'Tamal clásico',
     description: 'Presentación tradicional (precio ref.)',
-    unitPriceCents: 250
+    unitPriceCents: 200
   },
   {
     id: 'tamal-especial',
@@ -50,7 +50,7 @@ const DEFAULT_CATALOG = [
     categoryLabel: 'Humitas',
     name: 'Humita dulce',
     description: 'Suave y tradicional para compartir (precio ref.)',
-    unitPriceCents: 150
+    unitPriceCents: 200
   },
   {
     id: 'humita-salada',

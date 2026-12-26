@@ -2170,7 +2170,7 @@ if (addProductForm) {
         available: true
       });
       addProductForm.reset();
-      document.getElementById('new-prod-price').value = '2.50';
+      document.getElementById('new-prod-price').value = '2.00';
       await loadDashboardData();
       showBanner(statusBanner, 'Presentación "' + data.product.name + '" agregada al catálogo.');
     } catch (err) {

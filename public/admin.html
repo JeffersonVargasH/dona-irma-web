@@ -238,6 +238,16 @@
 
         <!-- Tab Catálogo -->
         <div id="admin-catalog-panel" hidden>
+          <section class="app-card" style="margin-bottom: 1rem;">
+            <div class="catalog-toggle-row">
+              <div>
+                <h2 class="business-section-title">Catálogo y precios en vivo</h2>
+                <p class="business-section-sub" style="margin-bottom: 0;">Edita el precio, nombre o disponibilidad de cada presentación y pulsa <strong>Guardar cambios</strong>; la web pública se actualiza al instante.</p>
+              </div>
+              <a class="btn btn-outline-card btn-sm" href="/" target="_blank" rel="noopener noreferrer">Ver tienda ↗</a>
+            </div>
+          </section>
+
           <div class="catalog-admin-grid" id="admin-catalog-list"></div>
 
           <section class="app-card" style="margin-top: 1.25rem;">
@@ -259,7 +269,7 @@
               <div class="catalog-admin-row">
                 <div class="form-field">
                   <label for="new-prod-price">Precio unitario (S/) *</label>
-                  <input type="number" id="new-prod-price" class="form-input" step="0.10" min="0.50" max="1000" value="2.50" required />
+                  <input type="number" id="new-prod-price" class="form-input" step="0.10" min="0.50" max="1000" value="2.00" required />
                 </div>
                 <div class="form-field">
                   <label for="new-prod-desc">Descripción corta</label>
